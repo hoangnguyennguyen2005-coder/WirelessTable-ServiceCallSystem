@@ -1,0 +1,344 @@
++0000.192s PBL4 UT-11 | Persistent commit recovery and event export
++0000.192s Run ID: UT11-20261201-01
++0000.192s Branch test-v2, commit 692ec8f6528a6a14e0e1a3605c69b1994f5b16fd (backend unchanged)
++0000.192s Started: 2026-12-01T16:32:25+07:00
++0000.192s Host: Windows-10-10.0.19045-SP0 | Python 3.14.10
++0000.192s Method: evidence/cong-cu/bang_chung_du_lieu.py drives the unmodified central Service/Store
++0000.192s         (backend/app) with a temporary SQLite database. Every device frame sent (TX), every
++0000.192s         frame returned (RX), the database rows and the event record are printed before/after.
++0000.192s Controlled clock: starts 2026-12-01T09:00:00.000+07:00 (simulated time, not wall-clock time).
++0000.192s Scope: persistence/recovery/export of the central application; temporary on-disk SQLite only. Process termination is a real child Python process ended with os._exit(9).
+
++0000.192s ====================================================================================================
++0000.192s ROW 1 | Action/input: Commit registration/closure with a spy on success-confirmation output.
++0000.192s ====================================================================================================
++0000.192s Expected: Confirmation authorization occurs only after successful durable commit; failed commit authorizes no confirmed indication.
+
++0000.384s -- Step 1.1 Registration with commit failure injected (BrokenCommit)
++0000.420s   TX CALL venue=1 table_node=1 boot=123 token=1 event_id=ut11-r1-call payload={"category": "BILL"}
++0000.424s   exception at commit: disk I/O error (injected at commit boundary)
++0000.424s   SPY confirmation frames sent to the node: []
+
++0000.467s -- requests after failed commit (0 rows)
++0000.467s   seq | table | category | state | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0000.467s   ----+-------+----------+-------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0000.467s   (no rows)
+
++0000.469s -- events after failed commit (0 rows)
++0000.469s   id | time (+07:00) | type | result | table | cat | seq | request_id | staff | actor | reason/detail
++0000.469s   ---+---------------+------+--------+-------+-----+-----+------------+-------+-------+--------------
++0000.469s   (no rows)
++0000.469s PASS no confirmation after failed commit | expected=[] | actual=[]
++0000.471s PASS requests in DB after failed commit | expected=0 | actual=0
+
++0000.471s -- Step 1.2 Node repeats the same attempt; commit succeeds
++0000.471s   t=09:00:01.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=ut11-r1-call payload={"category": "BILL"}
++0000.540s   RX CALL_RECEIPT -> node=1 request=7dd1678a command=beb6e15c payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
++0000.543s   independent SQLite connection reads: [(1, 'REGISTERED', 'BILL')]
++0000.543s PASS confirmation frame | expected=['CALL_RECEIPT'] | actual=['CALL_RECEIPT']
++0000.543s PASS confirmation LED | expected=RED | actual=RED
++0000.543s PASS row durable when receipt is returned | expected=[(1, 'REGISTERED', 'BILL')] | actual=[(1, 'REGISTERED', 'BILL')]
+
++0000.543s -- Step 1.3 Completion with commit failure injected
++0000.543s   TX DONE venue=1 table_node=1 boot=123 token=1 event_id=ut11-r1-done payload={}
++0000.581s   exception at commit: disk I/O error (injected at commit boundary)
++0000.581s   SPY confirmation frames sent to the node: []
+
++0000.583s -- requests after failed completion commit (1 rows)
++0000.584s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0000.584s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0000.584s   1   | 1     | BILL     | REGISTERED | NONE     | 09:00:01.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | 7dd1678a  
++0000.584s PASS no DONE_RECEIPT after failed commit | expected=[] | actual=[]
++0000.584s PASS request still open | expected=REGISTERED | actual=REGISTERED
+
++0000.584s -- Step 1.4 Table retries DONE (same identity)
++0000.584s   t=09:01:02.000 TX DONE venue=1 table_node=1 boot=123 token=1 event_id=ut11-r1-done payload={}
++0000.650s   RX DONE_RECEIPT -> node=1 request=7dd1678a command=d377d7ad payload={"category": "BILL", "led": "OFF", "request_seq": 1, "revision": 2}
+
++0000.652s -- requests after retry (1 rows)
++0000.652s   seq | table | category | state     | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0000.652s   ----+-------+----------+-----------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0000.652s   1   | 1     | BILL     | COMPLETED | NONE     | 09:00:01.000  | -      | -     | 0       | -            | -           | 09:01:02.000 | -          | 2       | 2   | 7dd1678a  
+
++0000.655s -- DB table events (event record) (2 rows)
++0000.655s   id | time (+07:00) | type       | result   | table | cat  | seq | request_id | staff | actor    | reason/detail              
++0000.655s   ---+---------------+------------+----------+-------+------+-----+------------+-------+----------+----------------------------
++0000.655s   1  | 09:00:01.000  | REGISTERED | accepted | 1     | BILL | 1   | 7dd1678a   | -     | device:1 | -                          
++0000.655s   2  | 09:01:02.000  | COMPLETED  | accepted | 1     | BILL | 1   | 7dd1678a   | -     | device:1 | closed_from=REGISTERED/NONE
++0000.655s PASS receipt after commit | expected=('DONE_RECEIPT', 'OFF') | actual=('DONE_RECEIPT', 'OFF')
++0000.655s PASS state | expected=COMPLETED | actual=COMPLETED
++0000.657s PASS COMPLETED events | expected=1 | actual=1
+
++0000.708s ROW 1 RESULT: PASS (10 checks passed, 0 failed)
+
++0000.708s ====================================================================================================
++0000.708s ROW 2 | Action/input: Terminate test process before commit, after commit/before reply and after reply; reopen store.
++0000.708s ====================================================================================================
++0000.708s Expected: All authorized registrations recover with original identity/time/order/state; no partial write generates false closure/duplicate.
+
++0000.708s -- Step 2.1 Kill before commit
++0000.889s   child TX CALL venue=1 table_node=1 boot=123 token=1 event_id=ut11-kill-before_commit payload={"category": "BILL"}
++0001.292s   CHILD: rows written, process killed BEFORE commit
++0001.292s   child exit code: 9
+
++0001.330s -- after reopen (central restarted), BEFORE node retry (0 rows)
++0001.330s   seq | table | category | state | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0001.330s   ----+-------+----------+-------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0001.330s   (no rows)
++0001.330s   node retries the same frame after restart:
++0001.330s   t=09:00:05.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=ut11-kill-before_commit payload={"category": "BILL"}
++0001.405s   RX CALL_RECEIPT -> node=1 request=fd504a94 command=d4a1d5cb payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
+
++0001.409s -- after node retry (1 rows)
++0001.410s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0001.410s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0001.410s   1   | 1     | BILL     | REGISTERED | NONE     | 09:00:05.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | fd504a94  
+
++0001.413s -- DB table events (event record) (1 rows)
++0001.413s   id | time (+07:00) | type       | result   | table | cat  | seq | request_id | staff | actor    | reason/detail
++0001.413s   ---+---------------+------------+----------+-------+------+-----+------------+-------+----------+--------------
++0001.413s   1  | 09:00:05.000  | REGISTERED | accepted | 1     | BILL | 1   | fd504a94   | -     | device:1 | -            
+
++0001.413s -- Step 2.2 Kill after commit
++0001.604s   child TX CALL venue=1 table_node=2 boot=123 token=1 event_id=ut11-kill-after_commit payload={"category": "BILL"}
++0002.006s   CHILD: committed, process killed BEFORE the reply was written
++0002.007s   child exit code: 9
+
++0002.048s -- after reopen (central restarted), BEFORE node retry (1 rows)
++0002.048s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0002.048s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0002.048s   1   | 2     | BILL     | REGISTERED | NONE     | 09:00:00.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | f86a48c0  
++0002.048s   node retries the same frame after restart:
++0002.048s   t=09:00:05.000 TX CALL venue=1 table_node=2 boot=123 token=1 event_id=ut11-kill-after_commit payload={"category": "BILL"}
++0002.117s   RX CALL_RECEIPT -> node=2 request=f86a48c0 command=73a12e0d payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
+
++0002.120s -- after node retry (1 rows)
++0002.120s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0002.120s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0002.120s   1   | 2     | BILL     | REGISTERED | NONE     | 09:00:00.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | f86a48c0  
+
++0002.123s -- DB table events (event record) (2 rows)
++0002.123s   id | time (+07:00) | type       | result    | table | cat  | seq | request_id | staff | actor    | reason/detail          
++0002.123s   ---+---------------+------------+-----------+-------+------+-----+------------+-------+----------+------------------------
++0002.123s   1  | 09:00:00.000  | REGISTERED | accepted  | 2     | BILL | 1   | f86a48c0   | -     | device:2 | -                      
++0002.123s   2  | 09:00:05.000  | DUPLICATE  | duplicate | 2     | BILL | 1   | f86a48c0   | -     | device:2 | CALL:registration_retry
+
++0002.123s -- Step 2.3 Kill after reply
++0002.303s   child TX CALL venue=1 table_node=3 boot=123 token=1 event_id=ut11-kill-after_reply payload={"category": "BILL"}
++0002.789s   CHILD: reply written to gateway: ["CALL_RECEIPT"]
++0002.789s   child exit code: 9
+
++0002.822s -- after reopen (central restarted), BEFORE node retry (1 rows)
++0002.822s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0002.822s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0002.822s   1   | 3     | BILL     | REGISTERED | NONE     | 09:00:00.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | 415267a3  
++0002.822s   node retries the same frame after restart:
++0002.822s   t=09:00:05.000 TX CALL venue=1 table_node=3 boot=123 token=1 event_id=ut11-kill-after_reply payload={"category": "BILL"}
++0002.890s   RX CALL_RECEIPT -> node=3 request=415267a3 command=543c67fd payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
+
++0002.893s -- after node retry (1 rows)
++0002.893s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0002.893s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0002.893s   1   | 3     | BILL     | REGISTERED | NONE     | 09:00:00.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | 415267a3  
+
++0002.896s -- DB table events (event record) (2 rows)
++0002.896s   id | time (+07:00) | type       | result    | table | cat  | seq | request_id | staff | actor    | reason/detail          
++0002.896s   ---+---------------+------------+-----------+-------+------+-----+------------+-------+----------+------------------------
++0002.896s   1  | 09:00:00.000  | REGISTERED | accepted  | 3     | BILL | 1   | 415267a3   | -     | device:3 | -                      
++0002.896s   2  | 09:00:05.000  | DUPLICATE  | duplicate | 3     | BILL | 1   | 415267a3   | -     | device:3 | CALL:registration_retry
+
++0002.896s -- Check
++0002.896s PASS kill before commit: child exit code | expected=9 | actual=9
++0002.896s PASS kill before commit: nothing on disk after reopen | expected=0 | actual=0
++0002.896s PASS kill before commit: retry registers once, at retry time | expected=(1, '09:00:05.000') | actual=(1, '09:00:05.000')
++0002.896s PASS kill after commit: request recovered | expected=1 | actual=1
++0002.896s PASS kill after commit: retry -> same ID | expected=f86a48c0 | actual=f86a48c0
++0002.896s PASS kill after commit: original time kept | expected=09:00:00.000 | actual=09:00:00.000
++0002.899s PASS kill after commit: events REGISTERED+DUPLICATE | expected=['REGISTERED', 'DUPLICATE'] | actual=['REGISTERED', 'DUPLICATE']
++0002.899s PASS kill after reply: request recovered, same ID | expected=415267a3 | actual=415267a3
++0002.899s PASS kill after reply: no duplicate request | expected=1 | actual=1
+
++0002.899s -- Step 2.4 Mixed-state queue survives restart (3 requests, ACK / ACCEPTED / REGISTERED)
++0003.084s   t=09:00:00.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=e274330fdb5c4d56 payload={"category": "BILL"}
++0003.155s   RX CALL_RECEIPT -> node=1 request=31dd84ab command=a96799f4 payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
++0003.168s   t=09:00:05.000 TX CALL venue=1 table_node=2 boot=123 token=1 event_id=eab60a934d024ab4 payload={"category": "SERVICE"}
++0003.235s   RX CALL_RECEIPT -> node=2 request=0f36b4a3 command=a11f356e payload={"category": "SERVICE", "led": "RED", "request_seq": 2, "revision": 1}
++0003.245s   t=09:00:10.000 TX CALL venue=1 table_node=3 boot=123 token=1 event_id=880e8d4d163c46c7 payload={"category": "SERVICE"}
++0003.313s   RX CALL_RECEIPT -> node=3 request=ab317ab2 command=ab003a44 payload={"category": "SERVICE", "led": "RED", "request_seq": 3, "revision": 1}
++0003.313s   t=09:00:10.000 WEB ack request=31dd84ab expected_version=1 
++0003.347s   -> 200 state=ACKNOWLEDGED dispatch=NONE staff=None version=2
++0003.347s   t=09:00:10.000 WEB dispatch request=0f36b4a3 expected_version=1 {"staff_id": 2}
++0003.384s   -> 200 state=REGISTERED dispatch=DISPATCHED staff=2 version=2
++0003.384s   t=09:00:10.000 TX STAFF_POLL venue=1 staff_device=102 boot=777 token=0 event_id=83e5113486444730 payload={}
++0003.454s   RX DISPATCH -> node=102 request=0f36b4a3 command=c0f22788 payload={"assignment_revision": 1, "category": "SERVICE", "request_seq": 2, "table_id": 2, "table_name": "Bàn 02", "task": "SHOWN"}
++0003.454s   t=09:00:10.000 TX STAFF_APPLIED venue=1 staff_device=102 boot=777 token=0 request=0f36b4a3 event_id=fa5dca422ed848ed payload={"assignment_revision": 1, "task": "SHOWN"}
++0003.489s   RX (nothing returned to the device)
++0003.489s   t=09:00:10.000 TX STAFF_ACCEPT venue=1 staff_device=102 boot=777 token=0 request=0f36b4a3 event_id=ba7bc15b30714ff9 payload={"assignment_revision": 1}
++0003.558s   RX ACCEPT_RECEIPT -> node=102 request=0f36b4a3 command=759a4713 payload={"assignment_revision": 1, "category": "SERVICE", "request_seq": 2, "table_id": 2, "table_name": "Bàn 02", "task": "ACCEPTED"}
+
++0003.561s -- BEFORE restart (3 rows)
++0003.561s   seq | table | category | state        | dispatch | registered_at | ack_at       | staff | asg_rev | delivered_at | accepted_at  | completed_at | overdue_at | led_rev | ver | request_id
++0003.561s   ----+-------+----------+--------------+----------+---------------+--------------+-------+---------+--------------+--------------+--------------+------------+---------+-----+-----------
++0003.561s   1   | 1     | BILL     | ACKNOWLEDGED | NONE     | 09:00:00.000  | 09:00:10.000 | -     | 0       | -            | -            | -            | -          | 2       | 2   | 31dd84ab  
++0003.561s   2   | 2     | SERVICE  | REGISTERED   | ACCEPTED | 09:00:05.000  | -            | 2     | 1       | 09:00:10.000 | 09:00:10.000 | -            | -          | 1       | 3   | 0f36b4a3  
++0003.561s   3   | 3     | SERVICE  | REGISTERED   | NONE     | 09:00:10.000  | -            | -     | 0       | -            | -            | -            | -          | 1       | 1   | ab317ab2  
+
++0003.563s -- outbox BEFORE restart (7 rows)
++0003.564s   rowid | channel | target | type               | rev | status     | attempts | led   | request_id | command_id
++0003.564s   ------+---------+--------+--------------------+-----+------------+----------+-------+------------+-----------
++0003.564s   1     | table   | 1      | CALL_RECEIPT       | 1   | superseded | 1        | RED   | 31dd84ab   | a96799f4  
++0003.564s   2     | table   | 2      | CALL_RECEIPT       | 1   | pending    | 1        | RED   | 0f36b4a3   | a11f356e  
++0003.564s   3     | table   | 3      | CALL_RECEIPT       | 1   | pending    | 1        | RED   | ab317ab2   | ab003a44  
++0003.564s   4     | table   | 1      | SET_REQUEST_STATUS | 2   | pending    | 0        | GREEN | 31dd84ab   | 60f52c57  
++0003.564s   5     | staff   | 102    | DISPATCH           | 1   | superseded | 0        | -     | 0f36b4a3   | 9fbcdfe4  
++0003.564s   6     | staff   | 102    | DISPATCH           | 1   | applied    | 1        | -     | 0f36b4a3   | c0f22788  
++0003.564s   7     | staff   | 102    | ACCEPT_RECEIPT     | 1   | pending    | 1        | -     | 0f36b4a3   | 759a4713  
++0003.601s   ... central application restarted (new Service/Store on the same file) ...
+
++0003.604s -- AFTER restart (3 rows)
++0003.605s   seq | table | category | state        | dispatch | registered_at | ack_at       | staff | asg_rev | delivered_at | accepted_at  | completed_at | overdue_at | led_rev | ver | request_id
++0003.605s   ----+-------+----------+--------------+----------+---------------+--------------+-------+---------+--------------+--------------+--------------+------------+---------+-----+-----------
++0003.605s   1   | 1     | BILL     | ACKNOWLEDGED | NONE     | 09:00:00.000  | 09:00:10.000 | -     | 0       | -            | -            | -            | -          | 2       | 2   | 31dd84ab  
++0003.605s   2   | 2     | SERVICE  | REGISTERED   | ACCEPTED | 09:00:05.000  | -            | 2     | 1       | 09:00:10.000 | 09:00:10.000 | -            | -          | 1       | 3   | 0f36b4a3  
++0003.605s   3   | 3     | SERVICE  | REGISTERED   | NONE     | 09:00:10.000  | -            | -     | 0       | -            | -            | -            | -          | 1       | 1   | ab317ab2  
++0003.608s PASS requests identical before/after restart | expected=[{'id': '31dd84ab-a0eb-47c0-b813-60d8012a36b3', 'table_id': 1, 'state': 'ACKNOWLEDGED', 'received_at': 1796090400.0, 'acknowledged_at': 1796090410.0, 'staff_id': None, 'assignment_revision': 0, 'accepted_at': None, 'completed_at': None, 'reminded_at': None, 'version': 2, 'closed_from': None, 'seq': 1, 'category': 'BILL', 'dispatched_at': None, 'delivered_at': None, 'led_revision': 2, 'led_changed_at': 1796090410.0}, {'id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'table_id': 2, 'state': 'REGISTERED', 'received_at': 1796090405.0, 'acknowledged_at': None, 'staff_id': 2, 'assignment_revision': 1, 'accepted_at': 1796090410.0, 'completed_at': None, 'reminded_at': None, 'version': 3, 'closed_from': None, 'seq': 2, 'category': 'SERVICE', 'dispatched_at': 1796090410.0, 'delivered_at': 1796090410.0, 'led_revision': 1, 'led_changed_at': 1796090405.0}, {'id': 'ab317ab2-862d-4f43-b89d-85cbde94fda4', 'table_id': 3, 'state': 'REGISTERED', 'received_at': 1796090410.0, 'acknowledged_at': None, 'staff_id': None, 'assignment_revision': 0, 'accepted_at': None, 'completed_at': None, 'reminded_at': None, 'version': 1, 'closed_from': None, 'seq': 3, 'category': 'SERVICE', 'dispatched_at': None, 'delivered_at': None, 'led_revision': 1, 'led_changed_at': 1796090410.0}] | actual=[{'id': '31dd84ab-a0eb-47c0-b813-60d8012a36b3', 'table_id': 1, 'state': 'ACKNOWLEDGED', 'received_at': 1796090400.0, 'acknowledged_at': 1796090410.0, 'staff_id': None, 'assignment_revision': 0, 'accepted_at': None, 'completed_at': None, 'reminded_at': None, 'version': 2, 'closed_from': None, 'seq': 1, 'category': 'BILL', 'dispatched_at': None, 'delivered_at': None, 'led_revision': 2, 'led_changed_at': 1796090410.0}, {'id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'table_id': 2, 'state': 'REGISTERED', 'received_at': 1796090405.0, 'acknowledged_at': None, 'staff_id': 2, 'assignment_revision': 1, 'accepted_at': 1796090410.0, 'completed_at': None, 'reminded_at': None, 'version': 3, 'closed_from': None, 'seq': 2, 'category': 'SERVICE', 'dispatched_at': 1796090410.0, 'delivered_at': 1796090410.0, 'led_revision': 1, 'led_changed_at': 1796090405.0}, {'id': 'ab317ab2-862d-4f43-b89d-85cbde94fda4', 'table_id': 3, 'state': 'REGISTERED', 'received_at': 1796090410.0, 'acknowledged_at': None, 'staff_id': None, 'assignment_revision': 0, 'accepted_at': None, 'completed_at': None, 'reminded_at': None, 'version': 1, 'closed_from': None, 'seq': 3, 'category': 'SERVICE', 'dispatched_at': None, 'delivered_at': None, 'led_revision': 1, 'led_changed_at': 1796090410.0}]
++0003.608s PASS outbox identical before/after restart | expected=[{'rowid': 1, 'command_id': 'a96799f4-5f20-49cd-8f9f-3dd80a3c91e5', 'target': 1, 'request_id': '31dd84ab-a0eb-47c0-b813-60d8012a36b3', 'type': 'CALL_RECEIPT', 'payload': '{"boot_id":123,"call_token":1,"command_id":"a96799f4-5f20-49cd-8f9f-3dd80a3c91e5","message_type":"CALL_RECEIPT","node_id":1,"payload":{"category":"BILL","led":"RED","request_seq":1,"revision":1},"protocol_version":2,"request_id":"31dd84ab-a0eb-47c0-b813-60d8012a36b3","venue_id":1}', 'revision': 1, 'status': 'superseded', 'attempts': 1, 'next_at': 1796090401.0, 'expires_at': 1796090520.0, 'error': None, 'channel': 'table', 'created_at': 1796090400.0, 'applied_at': None}, {'rowid': 2, 'command_id': 'a11f356e-1070-4e4d-9403-fec89f3ba465', 'target': 2, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'CALL_RECEIPT', 'payload': '{"boot_id":123,"call_token":1,"command_id":"a11f356e-1070-4e4d-9403-fec89f3ba465","message_type":"CALL_RECEIPT","node_id":2,"payload":{"category":"SERVICE","led":"RED","request_seq":2,"revision":1},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'pending', 'attempts': 1, 'next_at': 1796090406.0, 'expires_at': 1796090525.0, 'error': None, 'channel': 'table', 'created_at': 1796090405.0, 'applied_at': None}, {'rowid': 3, 'command_id': 'ab003a44-db9b-420b-83c6-5c1f4163291a', 'target': 3, 'request_id': 'ab317ab2-862d-4f43-b89d-85cbde94fda4', 'type': 'CALL_RECEIPT', 'payload': '{"boot_id":123,"call_token":1,"command_id":"ab003a44-db9b-420b-83c6-5c1f4163291a","message_type":"CALL_RECEIPT","node_id":3,"payload":{"category":"SERVICE","led":"RED","request_seq":3,"revision":1},"protocol_version":2,"request_id":"ab317ab2-862d-4f43-b89d-85cbde94fda4","venue_id":1}', 'revision': 1, 'status': 'pending', 'attempts': 1, 'next_at': 1796090411.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'table', 'created_at': 1796090410.0, 'applied_at': None}, {'rowid': 4, 'command_id': '60f52c57-0965-480f-b243-25469ab0bafc', 'target': 1, 'request_id': '31dd84ab-a0eb-47c0-b813-60d8012a36b3', 'type': 'SET_REQUEST_STATUS', 'payload': '{"boot_id":123,"call_token":1,"command_id":"60f52c57-0965-480f-b243-25469ab0bafc","message_type":"SET_REQUEST_STATUS","node_id":1,"payload":{"category":"BILL","led":"GREEN","request_seq":1,"revision":2},"protocol_version":2,"request_id":"31dd84ab-a0eb-47c0-b813-60d8012a36b3","venue_id":1}', 'revision': 2, 'status': 'pending', 'attempts': 0, 'next_at': 1796090410.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'table', 'created_at': 1796090410.0, 'applied_at': None}, {'rowid': 5, 'command_id': '9fbcdfe4-26a0-4d38-8318-8833e9e224a3', 'target': 102, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'DISPATCH', 'payload': '{"command_id":"9fbcdfe4-26a0-4d38-8318-8833e9e224a3","message_type":"DISPATCH","node_id":102,"payload":{"assignment_revision":1,"category":"SERVICE","request_seq":2,"table_id":2,"table_name":"B\\u00e0n 02","task":"SHOWN"},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'superseded', 'attempts': 0, 'next_at': 1796090410.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'staff', 'created_at': 1796090410.0, 'applied_at': None}, {'rowid': 6, 'command_id': 'c0f22788-c17c-4f08-94f4-18c314e24029', 'target': 102, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'DISPATCH', 'payload': '{"command_id":"c0f22788-c17c-4f08-94f4-18c314e24029","message_type":"DISPATCH","node_id":102,"payload":{"assignment_revision":1,"category":"SERVICE","request_seq":2,"table_id":2,"table_name":"B\\u00e0n 02","task":"SHOWN"},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'applied', 'attempts': 1, 'next_at': 1796090411.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'staff', 'created_at': 1796090410.0, 'applied_at': 1796090410.0}, {'rowid': 7, 'command_id': '759a4713-faa8-4dbd-b8eb-958d6f018859', 'target': 102, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'ACCEPT_RECEIPT', 'payload': '{"command_id":"759a4713-faa8-4dbd-b8eb-958d6f018859","message_type":"ACCEPT_RECEIPT","node_id":102,"payload":{"assignment_revision":1,"category":"SERVICE","request_seq":2,"table_id":2,"table_name":"B\\u00e0n 02","task":"ACCEPTED"},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'pending', 'attempts': 1, 'next_at': 1796090411.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'staff', 'created_at': 1796090410.0, 'applied_at': None}] | actual=[{'rowid': 1, 'command_id': 'a96799f4-5f20-49cd-8f9f-3dd80a3c91e5', 'target': 1, 'request_id': '31dd84ab-a0eb-47c0-b813-60d8012a36b3', 'type': 'CALL_RECEIPT', 'payload': '{"boot_id":123,"call_token":1,"command_id":"a96799f4-5f20-49cd-8f9f-3dd80a3c91e5","message_type":"CALL_RECEIPT","node_id":1,"payload":{"category":"BILL","led":"RED","request_seq":1,"revision":1},"protocol_version":2,"request_id":"31dd84ab-a0eb-47c0-b813-60d8012a36b3","venue_id":1}', 'revision': 1, 'status': 'superseded', 'attempts': 1, 'next_at': 1796090401.0, 'expires_at': 1796090520.0, 'error': None, 'channel': 'table', 'created_at': 1796090400.0, 'applied_at': None}, {'rowid': 2, 'command_id': 'a11f356e-1070-4e4d-9403-fec89f3ba465', 'target': 2, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'CALL_RECEIPT', 'payload': '{"boot_id":123,"call_token":1,"command_id":"a11f356e-1070-4e4d-9403-fec89f3ba465","message_type":"CALL_RECEIPT","node_id":2,"payload":{"category":"SERVICE","led":"RED","request_seq":2,"revision":1},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'pending', 'attempts': 1, 'next_at': 1796090406.0, 'expires_at': 1796090525.0, 'error': None, 'channel': 'table', 'created_at': 1796090405.0, 'applied_at': None}, {'rowid': 3, 'command_id': 'ab003a44-db9b-420b-83c6-5c1f4163291a', 'target': 3, 'request_id': 'ab317ab2-862d-4f43-b89d-85cbde94fda4', 'type': 'CALL_RECEIPT', 'payload': '{"boot_id":123,"call_token":1,"command_id":"ab003a44-db9b-420b-83c6-5c1f4163291a","message_type":"CALL_RECEIPT","node_id":3,"payload":{"category":"SERVICE","led":"RED","request_seq":3,"revision":1},"protocol_version":2,"request_id":"ab317ab2-862d-4f43-b89d-85cbde94fda4","venue_id":1}', 'revision': 1, 'status': 'pending', 'attempts': 1, 'next_at': 1796090411.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'table', 'created_at': 1796090410.0, 'applied_at': None}, {'rowid': 4, 'command_id': '60f52c57-0965-480f-b243-25469ab0bafc', 'target': 1, 'request_id': '31dd84ab-a0eb-47c0-b813-60d8012a36b3', 'type': 'SET_REQUEST_STATUS', 'payload': '{"boot_id":123,"call_token":1,"command_id":"60f52c57-0965-480f-b243-25469ab0bafc","message_type":"SET_REQUEST_STATUS","node_id":1,"payload":{"category":"BILL","led":"GREEN","request_seq":1,"revision":2},"protocol_version":2,"request_id":"31dd84ab-a0eb-47c0-b813-60d8012a36b3","venue_id":1}', 'revision': 2, 'status': 'pending', 'attempts': 0, 'next_at': 1796090410.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'table', 'created_at': 1796090410.0, 'applied_at': None}, {'rowid': 5, 'command_id': '9fbcdfe4-26a0-4d38-8318-8833e9e224a3', 'target': 102, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'DISPATCH', 'payload': '{"command_id":"9fbcdfe4-26a0-4d38-8318-8833e9e224a3","message_type":"DISPATCH","node_id":102,"payload":{"assignment_revision":1,"category":"SERVICE","request_seq":2,"table_id":2,"table_name":"B\\u00e0n 02","task":"SHOWN"},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'superseded', 'attempts': 0, 'next_at': 1796090410.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'staff', 'created_at': 1796090410.0, 'applied_at': None}, {'rowid': 6, 'command_id': 'c0f22788-c17c-4f08-94f4-18c314e24029', 'target': 102, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'DISPATCH', 'payload': '{"command_id":"c0f22788-c17c-4f08-94f4-18c314e24029","message_type":"DISPATCH","node_id":102,"payload":{"assignment_revision":1,"category":"SERVICE","request_seq":2,"table_id":2,"table_name":"B\\u00e0n 02","task":"SHOWN"},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'applied', 'attempts': 1, 'next_at': 1796090411.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'staff', 'created_at': 1796090410.0, 'applied_at': 1796090410.0}, {'rowid': 7, 'command_id': '759a4713-faa8-4dbd-b8eb-958d6f018859', 'target': 102, 'request_id': '0f36b4a3-01f1-46e9-a895-f1128eba2369', 'type': 'ACCEPT_RECEIPT', 'payload': '{"command_id":"759a4713-faa8-4dbd-b8eb-958d6f018859","message_type":"ACCEPT_RECEIPT","node_id":102,"payload":{"assignment_revision":1,"category":"SERVICE","request_seq":2,"table_id":2,"table_name":"B\\u00e0n 02","task":"ACCEPTED"},"protocol_version":2,"request_id":"0f36b4a3-01f1-46e9-a895-f1128eba2369","venue_id":1}', 'revision': 1, 'status': 'pending', 'attempts': 1, 'next_at': 1796090411.0, 'expires_at': 1796090530.0, 'error': None, 'channel': 'staff', 'created_at': 1796090410.0, 'applied_at': None}]
++0003.608s PASS (seq,state,dispatch) | expected=[(1, 'ACKNOWLEDGED', 'NONE'), (2, 'REGISTERED', 'ACCEPTED'), (3, 'REGISTERED', 'NONE')] | actual=[(1, 'ACKNOWLEDGED', 'NONE'), (2, 'REGISTERED', 'ACCEPTED'), (3, 'REGISTERED', 'NONE')]
++0003.608s   Table 01 polls after restart:
++0003.608s   t=09:00:10.000 TX STATUS_POLL venue=1 table_node=1 boot=123 token=1 event_id=60f4aed594784252 payload={}
++0003.673s   RX SET_REQUEST_STATUS -> node=1 request=31dd84ab command=60f52c57 payload={"category": "BILL", "led": "GREEN", "request_seq": 1, "revision": 2}
++0003.673s PASS pending GREEN command still delivered | expected=GREEN | actual=GREEN
+
++0003.722s ROW 2 RESULT: PASS (13 checks passed, 0 failed)
+
++0003.722s ====================================================================================================
++0003.722s ROW 3 | Action/input: Write all eight observable event types and export CSV.
++0003.722s ====================================================================================================
++0003.722s Expected: Applicable ID/table/category/time preserved, CSV parses correctly and contains no guest identifiers.
++0004.534s Live application (create_app, simulation profile, real wall clock), driven over its HTTP API.
+
++0004.642s -- Producing the eight observable event types
++0004.642s   [REGISTERED] guest holds BILL 5 s on simulated Table 01
++0004.772s   -> request 283ad339 seq=1 category=BILL
++0004.772s   [DUPLICATE] the same table sends another CALL after a reboot (boot 4242)
++0004.811s   HTTP POST /api/sim/event {"protocol_version": 2, "venue_id": 1, "message_type": "CALL", "event_id": "690a546b7ba94a81", "node_id": 1, "boot_id": 4242, "call_token": 1, "request_id": null, "command_id": null, "payload": {"category": "BILL", "led": null, "revision": null, "battery_mv": null, "battery_low": null, "assignment_revision": null, "request_seq": null, "task": null}} -> 200 {"request_id":"283ad339-9fb0-41ee-8b1a-3063c32dc100","request":{"id":"283ad339-9fb0-41ee-8b1a-3063c32dc100","table_id":1,"state":"REGISTERED","received_at":1...
++0004.811s PASS HTTP status /api/sim/event | expected=200 | actual=200
++0004.811s   [FAILURE] Table 05 sends DONE without a request
++0004.847s   HTTP POST /api/sim/event {"protocol_version": 2, "venue_id": 1, "message_type": "DONE", "event_id": "4abdeae55dee491f", "node_id": 5, "boot_id": 123, "call_token": 1, "request_id": null, "command_id": null, "payload": {"category": null, "led": null, "revision": null, "battery_mv": null, "battery_low": null, "assignment_revision": null, "request_seq": null, "task": null}} -> 409 {"detail":"no_request_for_correlation"}
++0004.847s PASS HTTP status /api/sim/event | expected=409 | actual=409
++0004.847s   [ACKNOWLEDGED] manager acknowledges
++0004.887s   HTTP POST /api/requests/283ad339-9fb0-41ee-8b1a-3063c32dc100/ack {"expected_version": 1, "idempotency_key": "d7671380b71b43dbb629bdd8c89d1072"} -> 200 {"id":"283ad339-9fb0-41ee-8b1a-3063c32dc100","table_id":1,"state":"ACKNOWLEDGED","received_at":1796117549.8036258,"acknowledged_at":1796117550.0046785,"staff...
++0004.887s PASS HTTP status /api/requests/283ad339-9fb0-41ee-8b1a-3063c32dc100/ack | expected=200 | actual=200
++0005.003s   [DISPATCHED] manager dispatches to staff 1
++0005.049s   HTTP POST /api/requests/283ad339-9fb0-41ee-8b1a-3063c32dc100/dispatch {"expected_version": 2, "idempotency_key": "8c4852e5f4714379b257df4218a9f6a0", "staff_id": 1} -> 200 {"id":"283ad339-9fb0-41ee-8b1a-3063c32dc100","table_id":1,"state":"ACKNOWLEDGED","received_at":1796117549.8036258,"acknowledged_at":1796117550.0046785,"staff...
++0005.049s PASS HTTP status /api/requests/283ad339-9fb0-41ee-8b1a-3063c32dc100/dispatch | expected=200 | actual=200
++0005.161s   [ACCEPTED] staff 1 presses Accept on the staff device
++0005.286s   HTTP POST /api/staff-device/1/accept {"request_id": "283ad339-9fb0-41ee-8b1a-3063c32dc100"} -> 200 {"staff_id":1,"device_id":101,"powered":true,"source":"simulator","vibrating":true,"link_lost":false,"error":null,"tasks":[{"request_id":"283ad339-9fb0-41ee-...
++0005.286s PASS HTTP status /api/staff-device/1/accept | expected=200 | actual=200
++0005.286s   [OVERDUE] simulated clock advanced 300 s
++0005.452s   HTTP POST /api/sim/action {"action": "advance", "seconds": 300} -> 200 {"connected":true,"fault":"none","fault_node":null,"delay":0,"poll_seconds":5,"double_ms":1000,"nodes":[{"node_id":1,"phase":"active","pattern":"green","led"...
++0005.452s PASS HTTP status /api/sim/action | expected=200 | actual=200
++0005.452s   [COMPLETED] recessed control pressed twice at Table 01
++0005.460s   HTTP POST /api/sim/action {"action": "hidden", "node_id": 1} -> 200 {"connected":true,"fault":"none","fault_node":null,"delay":0,"poll_seconds":5,"double_ms":1000,"nodes":[{"node_id":1,"phase":"active","pattern":"green","led"...
++0005.460s PASS HTTP status /api/sim/action | expected=200 | actual=200
++0005.601s   HTTP POST /api/sim/action {"action": "hidden", "node_id": 1} -> 200 {"connected":true,"fault":"none","fault_node":null,"delay":0,"poll_seconds":5,"double_ms":1000,"nodes":[{"node_id":1,"phase":"sleep","pattern":"off","led":"O...
++0005.601s PASS HTTP status /api/sim/action | expected=200 | actual=200
+
++0005.601s -- Export: GET /api/events.csv
++0005.618s   status 200, content-type text/csv; charset=utf-8, 1610 bytes, saved as UT11_R3_pbl4-events.csv
++0005.618s   Raw CSV (verbatim):
++0005.619s     id,time,epoch,event,table_id,table_name,category,request_seq,request_id,staff_id,staff_name,source,actor,detail
++0005.619s     1,2026-12-01T16:32:29.631+07:00,1796117549.631587,CENTRE_START,,,,,,,,system,system,active=0;recovery_ms=210.5
++0005.619s     2,2026-12-01T16:32:29.804+07:00,1796117549.804065,REGISTERED,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,,,simulator,device:1,
++0005.619s     3,2026-12-01T16:32:29.928+07:00,1796117549.9281623,DUPLICATE,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,,,simulator,device:1,CALL:active_request_exists
++0005.619s     4,2026-12-01T16:32:29.968+07:00,1796117549.9687028,FAILURE,5,Bàn 05,,,,,,simulator,device:5,DONE:no_request_for_correlation
++0005.619s     5,2026-12-01T16:32:30.005+07:00,1796117550.0051656,ACKNOWLEDGED,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,,,web,manager,
++0005.619s     6,2026-12-01T16:32:30.163+07:00,1796117550.163874,DISPATCHED,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,1,Minh Anh,web,manager,revision=1
++0005.619s     7,2026-12-01T16:32:30.282+07:00,1796117550.2820027,DELIVERED,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,1,Minh Anh,simulator,device:101,revision=1
++0005.619s     8,2026-12-01T16:32:30.334+07:00,1796117550.334874,ACCEPTED,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,1,Minh Anh,simulator,staff:1,revision=1
++0005.619s     9,2026-12-01T16:37:30.568+07:00,1796117850.5687644,OVERDUE,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,1,Minh Anh,worker,system,state=ACKNOWLEDGED;dispatch=ACCEPTED
++0005.619s     10,2026-12-01T16:37:30.618+07:00,1796117850.6186638,COMPLETED,1,Bàn 01,BILL,1,283ad339-9fb0-41ee-8b1a-3063c32dc100,1,Minh Anh,simulator,device:1,closed_from=ACKNOWLEDGED/ACCEPTED
+
++0005.619s -- Count per event type
++0005.619s   event        | rows
++0005.619s   -------------+-----
++0005.619s   ACCEPTED     | 1   
++0005.619s   ACKNOWLEDGED | 1   
++0005.619s   CENTRE_START | 1   
++0005.619s   COMPLETED    | 1   
++0005.619s   DELIVERED    | 1   
++0005.619s   DISPATCHED   | 1   
++0005.619s   DUPLICATE    | 1   
++0005.619s   FAILURE      | 1   
++0005.619s   OVERDUE      | 1   
++0005.619s   REGISTERED   | 1   
+
++0005.619s -- Check
++0005.619s PASS CSV header (no guest columns) | expected=['id', 'time', 'epoch', 'event', 'table_id', 'table_name', 'category', 'request_seq', 'request_id', 'staff_id', 'staff_name', 'source', 'actor', 'detail'] | actual=['id', 'time', 'epoch', 'event', 'table_id', 'table_name', 'category', 'request_seq', 'request_id', 'staff_id', 'staff_name', 'source', 'actor', 'detail']
++0005.619s PASS all eight event types present (missing) | expected=[] | actual=[]
++0005.619s PASS REGISTERED: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS ACKNOWLEDGED: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS DISPATCHED: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS ACCEPTED: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS OVERDUE: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS COMPLETED: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS DUPLICATE: table/category/seq/request | expected=('1', 'Bàn 01', 'BILL', '1', '283ad339') | actual=('1', 'Bàn 01', 'BILL', '1', '283ad339')
++0005.619s PASS every time is ISO 8601 +07:00 and equals epoch | expected=[] | actual=[]
++0005.619s PASS ids ascending | expected=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10] | actual=[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]
++0005.619s PASS guest-identifying columns | expected=[] | actual=[]
+
++0005.620s ROW 3 RESULT: PASS (20 checks passed, 0 failed)
+
++0005.620s ====================================================================================================
++0005.620s ROW 4 | Action/input: Use labelled controlled-clock records around 30-day retention and restart.
++0005.620s ====================================================================================================
++0005.620s Expected: No deletion before 30 days; retained events survive restart. Simulated age is recorded, not claimed as a month-long live trial.
++0005.794s   t=09:00:00.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=c25eba406ec24d69 payload={"category": "BILL"}
++0005.865s   RX CALL_RECEIPT -> node=1 request=2f54b9f4 command=0b1df7e8 payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
++0005.876s   t=09:01:00.000 TX DONE venue=1 table_node=1 boot=123 token=1 event_id=b78fb8ea2b584168 payload={}
++0005.944s   RX DONE_RECEIPT -> node=1 request=2f54b9f4 command=8bc600eb payload={"category": "BILL", "led": "OFF", "request_seq": 1, "revision": 2}
+
++0005.947s -- events written on day 0 (2 rows)
++0005.947s   id | time (+07:00) | type       | result   | table | cat  | seq | request_id | staff | actor    | reason/detail              
++0005.947s   ---+---------------+------------+----------+-------+------+-----+------------+-------+----------+----------------------------
++0005.947s   1  | 09:00:00.000  | REGISTERED | accepted | 1     | BILL | 1   | 2f54b9f4   | -     | device:1 | -                          
++0005.947s   2  | 09:01:00.000  | COMPLETED  | accepted | 1     | BILL | 1   | 2f54b9f4   | -     | device:1 | closed_from=REGISTERED/NONE
+
++0005.987s -- Restart + prune on simulated days 29, 30, 31 after registration (retention_days=30)
++0006.147s   sim. day | clock now                     | delete if received_at <       | age of the day-0 events (days) | deleted | events kept
++0006.147s   ---------+-------------------------------+-------------------------------+--------------------------------+---------+------------
++0006.147s   29       | 2026-12-30T09:00:00.000+07:00 | 2026-11-30T09:00:00.000+07:00 | 29.0000, 28.9993               | 0       | 2          
++0006.147s   30       | 2026-12-31T09:00:00.000+07:00 | 2026-12-01T09:00:00.000+07:00 | 30.0000, 29.9993               | 0       | 2          
++0006.147s   31       | 2027-01-01T09:00:00.000+07:00 | 2026-12-02T09:00:00.000+07:00 | 31.0000, 30.9993               | 2       | 0          
++0006.147s PASS day 29 kept | expected=2 | actual=2
++0006.147s PASS day 30 kept | expected=2 | actual=2
++0006.147s PASS day 31 pruned | expected=0 | actual=0
++0006.152s PASS request still in history | expected=1 | actual=1
++0006.187s PASS retention_days=1 raised by service to | expected=30 | actual=30
++0006.187s PASS Config(retention_days=29) rejected | expected=PBL_RETENTION_DAYS must be at least 30 (ER-F11) | actual=PBL_RETENTION_DAYS must be at least 30 (ER-F11)
+
++0006.187s -- Online backup / restore with tools/backup.py (copy of the day-0 database)
++0006.193s   live before backup: 1 requests, 2 events
++0006.385s   $ python tools/backup.py backup --mode simulation --file backup.sqlite3 -> exit 0: backup completed: .\evidence\UT-11\du-lieu\UT11-20261201-01\UT11_R4_backup\backup.sqlite3
++0006.422s   live DB damaged on purpose (events deleted): 0 events left
++0006.614s   $ python tools/backup.py restore --confirm-restore --mode simulation --file backup.sqlite3 -> exit 0: restore completed: .\evidence\UT-11\du-lieu\UT11-20261201-01\UT11_R4_backup\simulation.sqlite3
++0006.618s   live after restore: 1 requests, 2 events
++0006.621s   archive:            1 requests, 2 events
++0006.625s PASS restore = backup (requests rows) | expected=[('2f54b9f4-b899-44fa-a8c5-f1afa4bc23a7', 1, 'COMPLETED', 1796090400.0, 1796090460.0)] | actual=[('2f54b9f4-b899-44fa-a8c5-f1afa4bc23a7', 1, 'COMPLETED', 1796090400.0, 1796090460.0)]
++0006.630s PASS restore = backup (event count) | expected=2 | actual=2
++0006.632s PASS events back after restore | expected=2 | actual=2
+
++0006.643s ROW 4 RESULT: PASS (9 checks passed, 0 failed)
+
++0006.643s ====================================================================================================
++0006.643s SUMMARY UT11-20261201-01
++0006.643s ====================================================================================================
++0006.643s   row | result | checks passed | failed
++0006.643s   ----+--------+---------------+-------
++0006.643s   1   | PASS   | 10            | 0     
++0006.643s   2   | PASS   | 13            | 0     
++0006.643s   3   | PASS   | 20            | 0     
++0006.643s   4   | PASS   | 9             | 0     
++0006.643s RESULT 52 checks passed, 0 failed -> Overall: PASS
++0006.643s Evidence folder: evidence\UT-11\du-lieu\UT11-20261201-01
++0006.643s Finished: 2026-12-01T16:32:31+07:00

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Phòng test PBL4</title>
+<style>
+:root{--nen:#f4f5f1;--the:#fff;--chu:#21332f;--mo:#5b6b66;--vien:#d5ddd6;--dam:#163b33;--nhan:#1e6250;--do:#c0322a;--xanh:#1d8a5b;--ho:#8a5410;--nenxanh:#e3f1ea;--nendo:#fbe7e5;--nenho:#fbf0dd}
+/* Cả màn chạy co giãn như một slide: 16px ở 1280x680, lớn dần theo màn hình khi quay. */
+html{font-size:max(10px,min(1.25vw,2.353vh))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--nen);color:var(--chu);font:1rem/1.4 "Segoe UI",Inter,Arial,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--vien);background:var(--the);border-radius:.4rem;padding:.35rem .8rem}
+button:hover{border-color:var(--nhan)}
+button.chinh{background:var(--nhan);border-color:var(--nhan);color:#fff;font-weight:600}
+:focus-visible{outline:.18rem solid #e0a11b;outline-offset:.1rem}
+[hidden]{display:none!important}
+.dat{color:var(--xanh)}.hong{color:var(--do)}
+/* danh sách */
+#nha{max-width:72rem;margin:0 auto;padding:1.6rem}
+#nha h1{font-size:1.9rem;margin:0 0 .3rem}
+#nha h2{font-size:1.2rem;margin:1.6rem 0 .5rem}
+#nha p{margin:.2rem 0;max-width:62rem}
+.nguoi{display:flex;gap:.8rem;align-items:center;margin:1rem 0;flex-wrap:wrap}
+.nguoi input{padding:.4rem .6rem;border:1px solid var(--vien);border-radius:.4rem;width:16rem;background:#fff}
+.dong{display:grid;grid-template-columns:4rem 1fr 11rem 6.5rem;gap:1rem;align-items:center;width:100%;text-align:left;background:var(--the);border:1px solid var(--vien);border-radius:0;border-bottom:0;padding:.7rem 1rem}
+.dong:first-of-type{border-radius:.5rem .5rem 0 0}.dong:last-of-type{border-radius:0 0 .5rem .5rem;border-bottom:1px solid var(--vien)}
+.dong b{display:block;font-size:1.05rem}.dong span{color:var(--mo)}.dong .so{font-size:1.2rem;font-weight:700;color:var(--nhan)}
+.dong .mo{color:var(--nhan);font-weight:600;text-align:right}
+/* giới thiệu */
+#gioi{height:100vh;display:grid;grid-template-rows:auto 1fr auto;padding:1.4rem 2rem;gap:.9rem}
+#gioi h1{font-size:2rem;margin:.1rem 0 .3rem;line-height:1.2}
+#gioi .muc{font-size:1.15rem;max-width:70rem;margin:0}
+.kh{display:grid;grid-template-columns:22rem 1fr;gap:1.4rem;min-height:0}
+.kh h3{margin:0 0 .25rem;font-size:1rem;color:var(--nhan)}
+.kh section+section{margin-top:.9rem}
+.kh ul{margin:0;padding-left:1.1rem}.kh p{margin:0}
+.bang{overflow:auto;background:var(--the);border:1px solid var(--vien);border-radius:.5rem}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;vertical-align:top;padding:.5rem .7rem;border-bottom:1px solid var(--vien)}
+th{background:#e9eee9;position:sticky;top:0;font-weight:600}
+tr:last-child td{border-bottom:0}
+.dieukhien{display:flex;gap:.8rem;align-items:center;flex-wrap:wrap}
+.dieukhien label{display:flex;gap:.4rem;align-items:center}
+.dieukhien input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--nhan)}
+.dieukhien select{padding:.3rem .4rem;border:1px solid var(--vien);border-radius:.4rem;background:#fff}
+.day{margin-left:auto}
+/* chạy */
+#chay{height:100vh;display:grid;grid-template-rows:4rem 1fr 5.4rem;overflow:hidden}
+.dau{background:var(--dam);color:#fff;display:flex;align-items:center;gap:1.1rem;padding:0 1.1rem}
+.dau .ut{font-size:1.5rem;font-weight:700;white-space:nowrap}
+.dau .ten{font-size:1.12rem;font-weight:600;line-height:1.2}
+.dau small{display:block;font-weight:400;color:#c4d8d0;font-size:.82rem}
+.dh{margin-left:auto;text-align:right;white-space:nowrap}
+.dh b{font:700 1.75rem/1 Consolas,"DejaVu Sans Mono",monospace}
+.dh small{margin-top:.15rem}
+.nhan{border-radius:.3rem;padding:.12rem .45rem;font-size:.82rem;font-weight:700;background:#f0c35b;color:#3a2a00;white-space:nowrap}
+.nhan.that{background:#9fe0c0;color:#0c3a28}
+.than{display:grid;grid-template-columns:15rem 1fr 19rem;min-height:0;position:relative}
+.trai,.phai{background:var(--the);padding:.8rem;overflow:auto;min-height:0}
+.trai{border-right:1px solid var(--vien)}.phai{border-left:1px solid var(--vien);display:flex;flex-direction:column;padding:0}
+.trai ol{list-style:none;margin:0;padding:0}
+.trai li{display:grid;grid-template-columns:1.7rem 1fr;gap:.45rem;padding:.42rem .35rem;border-radius:.4rem;color:var(--mo)}
+.trai li i{font-style:normal;width:1.55rem;height:1.55rem;border-radius:50%;border:.13rem solid var(--vien);display:grid;place-items:center;font-weight:700;font-size:.9rem}
+.trai li.dang{background:var(--nenxanh);color:var(--chu)}.trai li.dang i{border-color:var(--nhan);background:var(--nhan);color:#fff}
+.trai li.dat{color:var(--chu)}.trai li.dat i{background:var(--xanh);border-color:var(--xanh);color:#fff}
+.trai li.hong i{background:var(--do);border-color:var(--do);color:#fff}
+.trai li b{font-weight:600}.trai li p{margin:.25rem 0 0;font-size:.9rem}
+.phai h3{margin:0;padding:.65rem .8rem;font-size:1rem;display:flex;justify-content:space-between;border-bottom:1px solid var(--vien)}
+#ks{overflow:auto;flex:1;padding:.2rem .8rem 1rem}
+.k{padding:.5rem 0;border-bottom:1px solid var(--vien);font-size:.9rem}
+.k b{display:flex;justify-content:space-between;gap:.5rem;font-weight:600}
+.k b em{font-style:normal;white-space:nowrap}
+.k dl{display:grid;grid-template-columns:5rem 1fr;margin:.15rem 0 0;gap:0 .3rem}.k dt{color:var(--mo)}.k dd{margin:0;overflow-wrap:anywhere;font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:.85rem}
+.k:last-child{animation:moi .9s}
+@keyframes moi{from{background:#fff3c9}}
+.giua{padding:.7rem .8rem;display:flex;flex-direction:column;gap:.65rem;min-height:0;overflow:hidden}
+/* đường đi gói tin */
+.luong{display:grid;grid-template-columns:7.6rem 1fr 7.6rem 5rem 7.6rem;align-items:center;flex:none}
+.nut{background:var(--the);border:.12rem solid var(--vien);border-radius:.5rem;padding:.4rem;text-align:center;height:5.4rem;display:flex;flex-direction:column;justify-content:center;font-weight:700;line-height:1.2}
+.nut small{font-weight:400;color:var(--mo);font-size:.78rem;margin-top:.2rem}
+.nut.tat{background:#333b39;border-color:#333b39;color:#fff}.nut.tat small{color:#ffc9c4}
+.nut.loi{border-color:var(--do);background:var(--nendo)}.nut.ok{border-color:var(--xanh)}
+.day2{padding:0 .5rem;font-size:.88rem;font-weight:600;text-align:center;min-width:0}
+.tia{height:.16rem;background:var(--vien);position:relative;margin:.25rem 0}
+.tia::after{content:"";position:absolute;top:-.31rem;width:.78rem;height:.78rem;border-radius:50%;background:var(--nhan);opacity:0}
+.tia.di::after{animation:di .45s ease-in forwards}.tia.ve::after{animation:ve .45s .45s ease-out forwards;background:var(--xanh)}
+.tia.ve.tuchoi::after{background:var(--do)}.tia.mat::after{animation:mat .9s forwards;background:var(--do)}
+@keyframes di{from{left:0;opacity:1}to{left:calc(100% - .78rem);opacity:1}}
+@keyframes ve{from{left:calc(100% - .78rem);opacity:1}to{left:0;opacity:1}}
+@keyframes mat{0%{left:0;opacity:1}70%{left:50%;opacity:1}100%{left:50%;opacity:0}}
+.day2 .gui,.day2 .tra{min-height:1.3rem;display:block;overflow-wrap:anywhere;line-height:1.25}
+.day2 .tra{animation:hien .3s .45s both;color:var(--xanh)}.day2 .tra.tuchoi{color:var(--do)}
+@keyframes hien{from{opacity:0}}
+.moc{background:var(--nenho);color:var(--ho);border-radius:.25rem;padding:0 .3rem;margin-right:.3rem;font-size:.8rem}
+/* bàn và hàng đợi */
+.canh{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:.8rem;flex:1 1 auto;min-height:0}
+.canh h4,.khoi h4{margin:0 0 .35rem;font-size:.92rem;color:var(--mo);font-weight:600}
+.canh>div{min-height:0;overflow:hidden}
+.bans{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(9.6rem,1fr))}
+.canh.dong24{grid-template-columns:minmax(0,1.08fr) minmax(0,1fr)}
+.bans.nhieu{grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+.bans.rat{grid-auto-rows:3.55rem}
+.ban{background:var(--the);border:.1rem solid var(--vien);border-radius:.45rem;padding:.5rem .6rem;display:grid;grid-template-columns:1.9rem 1fr;gap:0 .55rem;align-items:center}
+.ban b{font-size:1.05rem;line-height:1.2}.ban small{color:var(--mo);font-size:.82rem;line-height:1.25}
+.den{width:1.75rem;height:1.75rem;border-radius:50%;background:#cfd6d1;border:.15rem solid #b4beb7;grid-row:span 2;transition:background .2s}
+.RED .den{background:#ef3a2e;border-color:#b8231a;box-shadow:0 0 .8rem #ef3a2e99}.GREEN .den{background:#25b574;border-color:#138150;box-shadow:0 0 .8rem #25b57499}
+.ban.RED{border-color:#e0a09b}.ban.GREEN{border-color:#93cfb3}
+.nhieu .ban{padding:.22rem .35rem;grid-template-columns:1.2rem 1fr;gap:0 .35rem;min-height:2.6rem}.nhieu .den{width:1.15rem;height:1.15rem}.nhieu .ban b{font-size:.92rem}.nhieu .ban small{font-size:.74rem;white-space:nowrap}.nhieu .ban b{white-space:nowrap}
+.may{background:#eef1f6;border:.1rem solid #c4cddb;border-radius:.45rem;padding:.4rem .6rem;margin-top:.4rem;font-size:.9rem}
+.may b{margin-right:.4rem}
+.mays{display:grid;grid-template-columns:1fr 1fr;gap:.4rem}
+.hd{display:flex;flex-direction:column;gap:.3rem}
+.yc{background:var(--the);border:1px solid var(--vien);border-left:.3rem solid var(--do);border-radius:.4rem;padding:.35rem .6rem;display:grid;grid-template-columns:2rem 1fr auto;gap:0 .5rem;font-size:.9rem}
+.yc:last-child{animation:moi .8s}
+.yc .n{font-size:1.45rem;font-weight:700;grid-row:span 2;align-self:center}.yc small{color:var(--mo);font-size:.82rem}
+.yc.xong{border-left-color:#aeb8b2;background:#eef0ec;color:var(--mo)}
+.yc .t{text-align:right;font-family:Consolas,"DejaVu Sans Mono",monospace;font-size:.85rem}
+.hd.gon{display:grid;grid-template-rows:repeat(12,1fr);grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));gap:.18rem .4rem}
+.hd.gon .yc{grid-template-columns:1.3rem 3.3rem 1fr;gap:0 .35rem;padding:.1rem .3rem;align-items:center;font-size:.86rem;min-height:1.62rem}
+.hd.gon .yc .n{font-size:1rem;grid-row:auto}.hd.gon .yc small{white-space:nowrap;font-size:.74rem}
+.dong24 .may{padding:.2rem .6rem;font-size:.82rem;margin-top:0}.dong24 .mays{margin-top:.35rem}.bans.nhieu:not(.rat) .ban{padding:.1rem .35rem;min-height:0}
+.hd.gon.it{grid-template-rows:repeat(6,auto)}
+.trong{color:var(--mo);border:.1rem dashed var(--vien);border-radius:.4rem;padding:1rem;text-align:center}
+.khoi{flex:none;background:var(--the);border:1px solid var(--vien);border-radius:.5rem;padding:.55rem .7rem;max-height:17rem;overflow:hidden}
+.o8{display:grid;grid-template-columns:repeat(8,1fr);gap:.4rem}
+.o{border:.1rem solid var(--vien);border-radius:.4rem;padding:.4rem .2rem;text-align:center;font-size:.82rem;color:var(--mo);min-height:3.4rem}
+.o b{display:block;font-size:1.05rem;color:var(--chu)}.o b.ma{font-size:.84rem;line-height:1.8;font-family:Consolas,"DejaVu Sans Mono",monospace}.o.co{background:var(--nenxanh);border-color:#93cfb3;color:var(--chu)}
+.khoi table{font-size:.84rem}.khoi th,.khoi td{padding:.24rem .45rem}
+.mt td{text-align:center;font-weight:600}.mt td:first-child{text-align:left}.mt .nhac{background:var(--nenho);color:var(--ho)}.mt .khong{color:var(--mo);background:#f7f8f5}.mt .cot{outline:.15rem solid var(--nhan);outline-offset:-.15rem}
+.csv{overflow:auto;max-height:13.6rem}.csv td{font-family:Consolas,"DejaVu Sans Mono",monospace;white-space:nowrap;font-size:.76rem}.csv th{white-space:nowrap}
+.bac{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem;margin-bottom:.45rem}
+.ghi{display:flex;gap:.2rem 1.2rem;flex-wrap:wrap;font-size:.85rem;color:var(--mo)}
+.cot40{display:flex;align-items:flex-end;gap:1px;height:4.6rem;border-bottom:1px solid var(--mo);margin-top:.5rem}.cot40 i{flex:1;background:var(--nhan);min-width:1px}
+.sk{font-size:.84rem;display:grid;grid-template-columns:3rem 7.4rem 8rem 4rem 1fr;gap:.12rem .5rem}
+.sk span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* dashboard thật */
+#khung{position:absolute;inset:0;background:var(--dam);z-index:5;overflow:hidden}
+#khung iframe{border:0;transform-origin:0 0;background:#fff}
+#hud{position:absolute;left:50%;transform:translateX(-50%);bottom:.8rem;background:#fff;border:.15rem solid var(--nhan);border-radius:.5rem;padding:.4rem 1rem;font-weight:600}
+/* lời dẫn */
+.cuoi{background:#fff;border-top:1px solid var(--vien);display:grid;grid-template-columns:1fr auto;align-items:center;gap:1rem;padding:0 1.1rem}
+#loidan{font-size:1.25rem;font-weight:600;line-height:1.3}
+#kq{position:absolute;inset:0;background:#163b33d9;z-index:9;display:grid;place-items:center}
+#kq>div{background:#fff;border-radius:.7rem;padding:1.6rem 2.2rem;width:44rem;border-top:.7rem solid var(--xanh)}
+#kq>div.h{border-color:var(--do)}
+#kq h2{font-size:3rem;margin:0;line-height:1.1}#kq p{margin:.4rem 0}#kq code{font-size:.95rem;overflow-wrap:anywhere}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-delay:0s!important}}
+</style>
+</head>
+<body>
+<main id="nha" hidden></main>
+<main id="gioi" hidden></main>
+<main id="chay" hidden>
+  <header class="dau"><div class="ut" id="d-ut"></div><div class="ten" id="d-ten"></div>
+    <div class="dh"><b id="d-gio"></b><small id="d-ngay"></small></div><span class="nhan" id="d-loai"></span></header>
+  <div class="than">
+    <nav class="trai" id="buoc" aria-label="Các bước"></nav>
+    <div class="giua"><div class="luong" id="luong"></div><div class="canh" id="canh"></div><div class="khoi" id="khoi"></div></div>
+    <aside class="phai"><h3><span>Mong đợi và thực tế</span><span id="dem"></span></h3><div id="ks"></div></aside>
+    <div id="khung" hidden><iframe id="that" title="Dashboard thật của dự án"></iframe><div id="hud" hidden></div></div>
+    <div id="kq" hidden></div>
+  </div>
+  <footer class="cuoi"><div id="loidan" aria-live="polite"></div>
+    <div class="dieukhien" id="nutbam">
+      <button id="b-tiep" class="chinh">Bước tiếp</button><button id="b-dung">Tạm dừng</button>
+      <select id="b-toc" aria-label="Tốc độ"><option value="1.7">Chậm</option><option value="1">Vừa</option><option value="0.45">Nhanh</option></select>
+      <button id="b-that">Dashboard thật</button><button id="b-thoat">Thoát</button></div></footer>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const e=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cu={};
+function ve(id,h){if(cu[id]===h)return false;cu[id]=h;$(id).innerHTML=h;return true}
+let ds=null,ca=null,anh=null,v=-1,hoi=null,xemThat=false,dongKq=false,flowId="",lanMo=0,dangDo=false,quay=null;
+const api=(u,o)=>fetch("/test/api/"+u,o).then(r=>{if(!r.ok)throw Error("Máy chủ trả lỗi "+r.status);return r.json()});
+const lenh=(viec,o={})=>api("lenh",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({viec,...o})});
+const man=t=>{for(const x of ["nha","gioi","chay"])$(x).hidden=x!==t};
+const nguoi=()=>localStorage.getItem("nguoi")||"";
+
+async function nha(){
+  clearTimeout(hoi);ca=null;hien(false);await lenh("ve_danh_sach");ds=await api("danh-sach");man("nha");scrollTo(0,0);
+  const mota={"UT-10":"Nhận yêu cầu và xếp hàng","UT-11":"Lưu dữ liệu và nhật ký","UT-12":"Bộ nhắc 5 phút và giao việc"};
+  let h=`<h1>Phòng test UT-10, UT-11, UT-12</h1>
+  <p>Chọn một ca để xem kế hoạch, sau đó bấm chạy. Ca test gọi đúng code của phần mềm trung tâm, trên database tạm.</p>
+  <p>Phạm vi: phần mềm trung tâm. Không có sóng radio, gateway hay nút bàn thật.</p>
+  <div class="nguoi"><label for="ten">Người chạy</label><input id="ten" value="${e(nguoi())}" placeholder="Họ tên, ghi vào bằng chứng">
+  <span>Phiên bản code: ${e(ds.phien_ban.nhanh)} ${/^[0-9a-f]{40}$/.test(ds.phien_ban.commit)?ds.phien_ban.commit.slice(0,7):""}</span></div>`;
+  for(const ut of ["UT-10","UT-11","UT-12"]){
+    h+=`<h2>${ut} · ${mota[ut]}</h2><div>`;
+    for(const c of ds.ca.filter(c=>c.ut===ut)){
+      const l=ds.lich_su[c.id];
+      h+=`<button class="dong" data-ca="${c.id}"><div class="so">${e(c.dong)}</div><div><b>${e(c.ten)}</b><span>Phiếu: ${e(c.phieu)}</span></div>
+      <div>${l?`<b class="${l.ket_qua==="ĐẠT"?"dat":"hong"}">${l.ket_qua} ${l.dat}/${l.tong}</b><span>${e(l.run_id)}</span>`:"<span>Chưa chạy lần này</span>"}</div><div class="mo">Xem ca</div></button>`}
+    h+="</div>"}
+  $("nha").innerHTML=h;
+  $("ten").oninput=x=>localStorage.setItem("nguoi",x.target.value);
+  document.querySelectorAll("[data-ca]").forEach(b=>b.onclick=()=>gioi(b.dataset.ca));
+}
+function gioi(id){
+  clearTimeout(hoi);hien(false);ca=ds.ca.find(c=>c.id===id);man("gioi");
+  $("gioi").innerHTML=`<header><b class="dat">${e(ca.ut)} · ${e(ca.phieu)}</b><h1>${e(ca.ten)}</h1><p class="muc">${e(ca.muc_tieu)}</p></header>
+  <div class="kh"><div><section><h3>Chuẩn bị</h3><ul>${ca.chuan_bi.map(x=>`<li>${e(x)}</li>`).join("")}</ul></section>
+  <section><h3>Input</h3><p>${e(ca.dau_vao)}</p></section><section><h3>Đạt khi</h3><p>${e(ca.dat_khi)}</p></section></div>
+  <div class="bang"><table><tr><th style="width:15rem">Bước</th><th>Làm gì</th><th>Output phải thấy</th></tr>
+  ${ca.buoc.map((b,i)=>`<tr><td><b>${i+1}. ${e(b.ten)}</b></td><td>${e(b.lam)}</td><td>${e(b.thay)}</td></tr>`).join("")}</table></div></div>
+  <div class="dieukhien"><button class="chinh" id="g-chay">Bắt đầu chạy</button>
+  <label><input type="checkbox" id="g-tung"> Dừng sau mỗi bước</label>
+  <label><input type="checkbox" id="g-quay"> Quay video màn hình này</label>
+  <button class="day" id="g-ve">Về danh sách</button></div>`;
+  $("g-ve").onclick=nha;$("g-chay").onclick=()=>chay($("g-tung").checked,$("g-quay").checked);$("g-chay").focus();
+}
+async function chay(tung,coQuay){
+  if(coQuay){try{await batQuay()}catch(x){quay=null;if(!confirm("Chưa quay được video ("+x.message+"). Vẫn chạy ca test?"))return}
+    if(quay){$("gioi").querySelectorAll("button,input").forEach(x=>x.disabled=true);await new Promise(r=>setTimeout(r,5000))}} // để video có phần kế hoạch
+  v=-1;anh=null;flowId="";lanMo=0;dongKq=false;dangDo=false;for(const k in cu)delete cu[k];$("kq").hidden=true;
+  try{await lenh("bat_dau",{ca:ca.id,nguoi:nguoi(),toc_do:+$("b-toc").value,tung_buoc:tung})}catch(x){alert(x.message);return}
+  man("chay");vong();
+}
+async function vong(){
+  clearTimeout(hoi);
+  try{const a=await api("anh?v="+v);if(a&&!a.nhu_cu){v=a.v;anh=a;veChay(a)}$("loidan").style.color=""}
+  catch(x){$("loidan").textContent="Mất kết nối với chương trình test. Kiểm tra cửa sổ lệnh màu đen.";$("loidan").style.color="var(--do)"}
+  if(ca&&!$("chay").hidden)hoi=setTimeout(vong,120);
+}
+const icon={cho:"",dang:"▶",dat:"✓",hong:"✕"};
+function veChay(a){
+  ve("d-ut",e(a.ca.ut));ve("d-ten",`${e(a.ca.ten)}<small>${e(a.ca.phieu)} · Lần chạy ${e(a.run_id)}</small>`);
+  ve("d-gio",a.dong_ho.text);ve("d-ngay",`${a.dong_ho.ngay} · đã trôi ${a.dong_ho.troi.toLocaleString("vi")} giây`);
+  $("d-loai").className="nhan"+(a.dong_ho.thuc?" that":"");ve("d-loai",a.dong_ho.thuc?"GIỜ THẬT":"ĐỒNG HỒ GIẢ");
+  if(ve("buoc","<ol>"+a.ca.buoc.map((b,i)=>{const s=a.buoc[i].trang_thai;return `<li class="${s}"><i>${icon[s]||i+1}</i><div><b>${e(b.ten)}</b>${s==="dang"?`<p><b>Phải thấy:</b> ${e(b.thay)}</p>`:""}</div></li>`}).join("")+"</ol>"))
+    $("buoc").querySelector(".dang")?.scrollIntoView({block:"nearest"});
+  veLuong(a);veCanh(a);veKhoi(a);
+  const d=a.checks.filter(c=>c.dat).length;
+  ve("dem",a.checks.length?`<span class="${d===a.checks.length?"dat":"hong"}">${d}/${a.checks.length} đạt</span>`:"");
+  if(ve("ks",a.checks.map(c=>`<div class="k"><b><span>${e(c.ten)}</span><em class="${c.dat?"dat":"hong"}">${c.dat?"✓ ĐẠT":"✕ HỎNG"}</em></b><dl><dt>Mong đợi</dt><dd>${e(c.mong_doi)}</dd><dt>Thực tế</dt><dd>${e(c.thuc_te)}</dd></dl></div>`).join("")))$("ks").scrollTop=1e6;
+  $("loidan").textContent=a.cho_bam?"Đã xong bước này. Bấm Bước tiếp để đi tiếp.":a.loi_dan;
+  $("b-tiep").hidden=!a.tung_buoc||!!a.ket_qua;$("b-tiep").disabled=!a.cho_bam;$("b-dung").hidden=!!a.ket_qua;$("b-dung").textContent=a.tam_dung?"Chạy tiếp":"Tạm dừng";
+  hien(a.man!=="minh_hoa"||xemThat);
+  if(a.man==="do"&&!dangDo){dangDo=true;doManHinh()}
+  if(a.ket_qua&&a.noi_luu&&!dongKq)ketQua(a);
+}
+function veLuong(a){
+  const f=a.flow,doi=f&&f.id!==flowId;
+  const d=a.db,pc=a.pc;
+  if(f)flowId=f.id;
+  const h=`<div class="nut">${e(f?f.nguon:"Thiết bị")}<small>${f?(f.web?"trình duyệt web":f.nv?"máy nhân viên":"nút bàn"):"chưa gửi gì"}</small></div>
+  <div class="day2" data-f="${f?f.id:""}"><span class="gui">${f?(f.nhan?`<span class="moc">${e(f.nhan)}</span>`:"")+e(f.gui):""}</span><div class="tia ${f?(f.mat?"mat":"di"):""}"></div>
+  <div class="tia ${f&&f.tra.length?"ve"+(f.tu_choi?" tuchoi":""):""}"></div><span class="tra ${f&&(f.tu_choi||!f.tra.length)?"tuchoi":""}">${f?(f.tra.length?e(f.tra.join(" + ")):f.mat?"Trung tâm không nhận được gì":"Không có trả lời"):""}</span></div>
+  <div class="nut ${pc.trang_thai==="tat"?"tat":""}">Trung tâm<small>${e(pc.ghi_chu)}</small></div>
+  <div class="day2"><div class="tia ${doi&&f&&!f.mat?"di":""}"></div></div>
+  <div class="nut ${d.trang_thai}">Database<small>${e(d.ghi_chu)}</small><small>${d.so} yêu cầu, ${d.mo} mở</small></div>`;
+  ve("luong",h);
+}
+function veCanh(a){
+  const nhieu=a.ban.length>6,rat=a.ban.length>12,gon=a.hang_doi.length>5||nhieu;$("canh").classList.toggle("dong24",nhieu);
+  let h=`<div><h4>Nút bàn</h4><div class="bans ${nhieu?"nhieu":""} ${rat?"rat":""}">`+a.ban.map(b=>`<div class="ban ${b.led}"><span class="den"></span><b>${e(b.ten)}</b><small>${b.led==="RED"?(nhieu?"Đỏ":"Đèn đỏ"):b.led==="GREEN"?(nhieu?"Xanh":"Đèn xanh"):"Đèn tắt"}${b.yc&&b.yc.mo&&b.led!=="OFF"?` · số ${b.yc.seq}`:""}</small></div>`).join("")+"</div>";
+  if(a.may.length)h+='<div class="mays">'+a.may.map(m=>`<div class="may"><b>Máy ${m.so}</b>${e(m.viec)}<div>${e(m.tt)}</div></div>`).join("")+"</div>";
+  h+="</div>";
+  const mo=a.hang_doi.filter(r=>r.mo).length;
+  h+=`<div><h4>Hàng đợi: ${mo} đang mở${rat&&a.hang_doi.length?", giờ "+a.hang_doi[0].gio:""}</h4><div class="hd ${gon?"gon":""} ${rat?"":"it"}">`;
+  h+=a.hang_doi.length?a.hang_doi.map(r=>gon?`<div class="yc ${r.mo?"":"xong"}"><span class="n">${r.seq}</span><b>${e(r.ban)}</b><small>${r.nhac?"Đã nhắc":r.mo?e(r.loai):"Hoàn tất"}</small></div>`
+   :`<div class="yc ${r.mo?"":"xong"}"><span class="n">${r.seq}</span><span><b>${e(r.ban)}</b> · ${e(r.loai)}</span><span class="t">${e(r.gio)}</span><small>${e(r.tt)}${r.giao&&r.mo?` · ${r.nguoi}: ${e(r.giao)}`:""}</small><small class="t">${r.nhac?"ĐÃ NHẮC · ":""}${r.mo?r.tuoi.toLocaleString("vi")+" giây":"mã "+r.ma}</small></div>`).join(""):'<div class="trong">Chưa có yêu cầu nào</div>';
+  ve("canh",h+"</div></div>");
+}
+function veKhoi(a){
+  const p=a.panel;let h="";
+  $("khoi").hidden=a.ban.length>12;
+  if(!p){h="<h4>Nhật ký sự kiện trong database, mới nhất ở trên</h4>"+(a.su_kien.length?`<div class="sk">${a.su_kien.map(s=>`<span>#${s.id}</span><span>${e(s.gio)}</span><b>${e(s.loai)}</b><span>${s.ban?"Bàn "+s.ban:""}</span><span>${e(s.ly_do)}</span>`).join("")}</div>`:"Chưa có sự kiện")}
+  else if(p.loai==="luong")h=`<h4>${e(p.tieu_de)}. Mã yêu cầu mỗi luồng nhận về:</h4><div class="o8">${p.luong.map((m,i)=>`<div class="o ${m?"co":""}">Luồng ${i+1}<b class="ma">${m?e(m):"…"}</b></div>`).join("")}</div>`;
+  else if(p.loai==="tam")h=`<h4>8 loại sự kiện phải có trong nhật ký</h4><div class="o8">${p.o.map(o=>`<div class="o ${o.so?"co":""}">${e(o.ten)}<b>${o.so?"✓ "+o.so:"0"}</b></div>`).join("")}</div>`;
+  else if(p.loai==="ngay")h=`<h4>Số sự kiện còn trong nhật ký sau khi dọn</h4><div class="o8" style="grid-template-columns:repeat(4,1fr)">${p.ngay.map(o=>`<div class="o ${o.con===null?"":"co"}">Ngày ${o.ngay}<b>${o.con===null?"…":o.con+" sự kiện"}</b>mong đợi ${o.mong}</div>`).join("")}</div>`;
+  else if(p.loai==="moc")h=`<h4>Mỗi lần chạy bộ nhắc</h4><table><tr><th>Yêu cầu</th><th>Tuổi lúc kiểm tra</th><th>Số lần nhắc mới</th></tr>${p.moc.map(m=>`<tr><td>${e(m.ten)}</td><td>${e(m.tuoi)} giây</td><td><b>${m.nhac}</b></td></tr>`).join("")}</table>`;
+  else if(p.loai==="ma_tran")h=`<h4>Kết quả bộ nhắc</h4><table class="mt"><tr><th>Trạng thái</th>${p.cot.map(c=>`<th>${e(c)}</th>`).join("")}</tr>${p.hang.map((t,i)=>`<tr><td>${e(t)}</td>${p.o[i].map((o,j)=>`<td class="${o===null?"":o?"nhac":"khong"}${p.dang===j?" cot":""}">${o===null?"…":o?"Nhắc 1 lần":"Không nhắc"}</td>`).join("")}</tr>`).join("")}</table>`;
+  else if(p.loai==="bac"){const t={DISPATCHED:"Đã gửi",DELIVERED:"Đã tới máy",ACCEPTED:"Đã bấm nhận"},n=p.bac.indexOf(p.hien);h=`<h4>Trạng thái giao việc</h4><div class="bac">${p.bac.map((b,i)=>`<div class="o ${i<=n?"co":""}">${b}<b>${i<=n?"✓ ":""}${t[b]}</b></div>`).join("")}</div><div class="ghi">${p.ghi.map(g=>`<span>${e(g.gio)} ${e(g.ten)}</span>`).join("")}</div>`}
+  else if(p.loai==="do"){const m=Math.max(...p.cach);h=`<h4>Số liệu đo trên dashboard thật. Mỗi cột là khoảng cách giữa hai lần đổi số, từ ngắn đến dài (cột cao nhất ${m.toLocaleString("vi")} giây)</h4><div class="o8">${p.so.map(s=>`<div class="o co">${e(s[0])}<b>${e(s[1])}</b></div>`).join("")}</div><div class="cot40">${p.cach.map(c=>`<i style="height:${100*c/m}%"></i>`).join("")}</div>`}
+  else if(p.loai==="csv")h=`<h4>Nội dung file CSV vừa tải (rút gọn cột)</h4><div class="csv"><table><tr>${["id","time","event","table","category","seq","request_id","staff","detail"].map(x=>`<th>${x}</th>`).join("")}</tr>${p.dong.map(d=>`<tr>${d.map(x=>`<td>${e(x)}</td>`).join("")}</tr>`).join("")}</table></div>`;
+  ve("khoi",h);
+}
+/* Dashboard thật: chính bản web của dự án, đọc database của ca đang chạy. */
+function hien(bat){
+  const k=$("khung"),f=$("that"),mo=!k.hidden;
+  if(bat&&(!mo||lanMo!==anh.lan_mo)){k.hidden=false;lanMo=anh.lan_mo;f.src="/?"+Date.now();cuon()}
+  if(!bat&&mo){k.hidden=true;f.src="about:blank"}
+  if(bat)coGian();
+  $("b-that").textContent=xemThat?"Về minh hoạ":"Dashboard thật";
+}
+function coGian(){const k=$("khung"),f=$("that"),r=1440,s=k.clientWidth/r;f.style.width=r+"px";f.style.height=k.clientHeight/s+"px";f.style.transform=`scale(${s})`}
+addEventListener("resize",()=>{if(!$("khung").hidden)coGian()});
+/* Dừng ở phần tổng quan vài giây rồi kéo xuống sơ đồ bàn và hàng đợi. */
+function cuon(){
+  const f=$("that"),luc=f.src;
+  setTimeout(()=>{const q=f.src===luc&&f.contentDocument?.querySelector(".queue-item");if(!q)return;
+    const w=f.contentWindow;w.scrollTo({top:Math.max(0,w.scrollY+q.getBoundingClientRect().top-150),behavior:"smooth"})},anh?.man==="do"?800:3500);
+}
+async function doManHinh(){
+  const hud=$("hud"),het=performance.now()+20000;hud.hidden=false;hud.textContent="Đang mở dashboard thật…";
+  const doc=()=>[...($("that").contentDocument?.querySelectorAll(".queue-item time")||[])].map(t=>t.textContent.trim().split(":").reduce((a,b)=>a*60+ +b,0));
+  while(doc().length!==4&&performance.now()<het)await new Promise(r=>setTimeout(r,100));
+  const mau=[];let t0=null,doi=0,truoc="",hienTai=0;
+  await new Promise(xong=>{const f=()=>{
+    if(!anh||anh.ket_qua)return xong();
+    const d=doc();if(d.length!==4||d.some(Number.isNaN)){if(performance.now()>het)return xong()}
+    else{const ms=Date.now();t0??=ms;const s=d.join();if(truoc)d.forEach((x,i)=>{if(x!==+truoc.split(",")[i])doi++});truoc=s;
+      mau.push([ms,...d,document.visibilityState==="visible"]);
+      if(ms-hienTai>200){hienTai=ms;hud.textContent=`Đang đo: ${((ms-t0)/1000).toFixed(1).replace(".",",")} / 40 giây · ${mau.length} mẫu · ${doi} lần đổi số`}
+      if(ms-t0>=40100)return xong()}
+    requestAnimationFrame(f)};requestAnimationFrame(f)});
+  hud.hidden=true;await lenh("do_man_hinh",{mau});
+}
+function ketQua(a){
+  if(!$("kq").hidden)return;
+  const dat=a.ket_qua==="ĐẠT",d=a.checks.filter(c=>c.dat).length,i=ds.ca.findIndex(c=>c.id===ca.id),sau=ds.ca[i+1];
+  $("kq").hidden=false;
+  $("kq").innerHTML=`<div class="${dat?"":"h"}"><b>${e(a.ca.ut)} · ${e(a.ca.phieu)} · ${e(a.ca.ten)}</b><h2 class="${dat?"dat":"hong"}">${dat?"✓":"✕"} ${e(a.ket_qua)}</h2>
+  <p>${d}/${a.checks.length} kiểm tra đạt, chạy trong ${a.giay.toLocaleString("vi")} giây.</p><p><b>Đạt khi:</b> ${e(a.ca.dat_khi)}</p>
+  <p>Bằng chứng: <code>${e(a.noi_luu)}</code></p><p id="kq-video"></p>
+  <div class="dieukhien"><button id="k-dong">Xem lại màn hình</button><button id="k-lai">Chạy lại</button>${sau?`<button class="chinh" id="k-sau">Ca tiếp theo</button>`:""}<button id="k-ve">Về danh sách</button></div></div>`;
+  $("k-dong").onclick=()=>{dongKq=true;$("kq").hidden=true};$("k-lai").onclick=()=>gioi(ca.id);if(sau)$("k-sau").onclick=()=>gioi(sau.id);$("k-ve").onclick=nha;
+  if(quay)setTimeout(()=>dungQuay(a.run_id),4000);
+}
+/* Quay chính tab này rồi lưu cạnh bằng chứng của lần chạy. */
+async function batQuay(){
+  const s=await navigator.mediaDevices.getDisplayMedia({video:{frameRate:30},audio:false,preferCurrentTab:true});
+  const kieu=["video/mp4;codecs=avc1.640028","video/mp4","video/webm;codecs=vp9","video/webm"].find(k=>MediaRecorder.isTypeSupported(k));
+  const r=new MediaRecorder(s,{mimeType:kieu,videoBitsPerSecond:5e6}),phan=[];
+  r.ondataavailable=x=>x.data.size&&phan.push(x.data);r.start(1000);quay={r,s,phan,kieu};
+}
+async function dungQuay(run){
+  const q=quay;quay=null;if(!q)return;
+  if(q.r.state!=="inactive")await new Promise(x=>{q.r.onstop=x;q.r.stop()});
+  q.s.getTracks().forEach(t=>t.stop());
+  const o=$("kq-video");
+  try{const r=await fetch("/test/api/video?run="+encodeURIComponent(run),{method:"POST",headers:{"Content-Type":q.kieu.split(";")[0]},body:new Blob(q.phan)});const j=await r.json();if(!r.ok)throw Error(j.loi);if(o)o.innerHTML="Video: <code>"+e(j.noi_luu)+"</code>"}
+  catch(x){if(o)o.textContent="Không lưu được video: "+x.message}
+}
+$("b-tiep").onclick=()=>lenh("tiep");$("b-dung").onclick=()=>lenh("tam_dung");
+$("b-toc").onchange=x=>lenh("toc_do",{toc_do:+x.target.value});
+$("b-toc").value="1";
+$("b-that").onclick=()=>{if(!anh)return;xemThat=!xemThat;hien(xemThat||anh.man!=="minh_hoa")};
+$("b-thoat").onclick=()=>{if(quay){quay.s.getTracks().forEach(t=>t.stop());quay=null}xemThat=false;nha()};
+addEventListener("keydown",x=>{if($("chay").hidden||!anh||/BUTTON|SELECT|INPUT/.test(x.target.tagName))return;
+  if(x.code==="Space"){x.preventDefault();lenh(anh.cho_bam?"tiep":"tam_dung")}if(x.code==="ArrowRight"&&anh.cho_bam)lenh("tiep")});
+nha().catch(x=>{document.body.textContent="Không mở được: "+x.message});
+</script>
+</body>
+</html>

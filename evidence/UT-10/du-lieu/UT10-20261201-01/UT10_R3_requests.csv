@@ -1,0 +1,3 @@
+﻿id,table_id,state,received_at,acknowledged_at,staff_id,assignment_revision,accepted_at,completed_at,reminded_at,version,closed_from,seq,category,dispatched_at,delivered_at,led_revision,led_changed_at,received_at_iso,acknowledged_at_iso,accepted_at_iso,completed_at_iso,reminded_at_iso,dispatched_at_iso,delivered_at_iso,led_changed_at_iso
+5e143dd8-8321-46ef-9faf-2724e96e9336,1,COMPLETED,1796090400.0,1796090420.0,,0,,1796090482.0,,3,ACKNOWLEDGED/NONE,1,SERVICE,,,3,1796090482.0,2026-12-01T09:00:00.000+07:00,2026-12-01T09:00:20.000+07:00,,2026-12-01T09:01:22.000+07:00,,,,2026-12-01T09:01:22.000+07:00
+ccb2f63c-49b9-4274-9563-eb0a143b2b6b,1,REGISTERED,1796090512.0,,,0,,,,1,,2,BILL,,,1,1796090512.0,2026-12-01T09:01:52.000+07:00,,,,,,,2026-12-01T09:01:52.000+07:00

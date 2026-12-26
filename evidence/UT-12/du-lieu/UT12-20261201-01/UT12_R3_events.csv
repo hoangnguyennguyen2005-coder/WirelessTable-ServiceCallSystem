@@ -1,0 +1,6 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,39a26d07fc1e40be,REGISTERED,gateway,device:1,90aaaf18-30ec-406b-9704-ba872e6f6fd3,1796090400.0,accepted,,1,BILL,1,,2026-12-01T09:00:00.000+07:00
+2,b674cd4b1f4b4f1eace54f8a5ae2ef89,DISPATCHED,web,manager,90aaaf18-30ec-406b-9704-ba872e6f6fd3,1796090400.0,accepted,revision=1,1,BILL,1,1,2026-12-01T09:00:00.000+07:00
+3,7c7346352b504ca1,DELIVERED,gateway,device:101,90aaaf18-30ec-406b-9704-ba872e6f6fd3,1796090403.0,accepted,revision=1,1,BILL,1,1,2026-12-01T09:00:03.000+07:00
+4,52383f23-e658-4571-8b73-5811793f491d,FAILURE,worker,system,90aaaf18-30ec-406b-9704-ba872e6f6fd3,1796090413.0,failed,staff_device_contact_lost,1,BILL,1,1,2026-12-01T09:00:13.000+07:00
+5,4458d7de2b4549f8,ACCEPTED,gateway,staff:1,90aaaf18-30ec-406b-9704-ba872e6f6fd3,1796090416.0,accepted,revision=1,1,BILL,1,1,2026-12-01T09:00:16.000+07:00

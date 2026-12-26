@@ -1,0 +1,287 @@
++0000.187s PBL4 UT-12 | Waiting age reminder and assignment states
++0000.187s Run ID: UT12-20261201-01
++0000.187s Branch test-v2, commit 692ec8f6528a6a14e0e1a3605c69b1994f5b16fd (backend unchanged)
++0000.187s Started: 2026-12-01T16:32:31+07:00
++0000.187s Host: Windows-10-10.0.19045-SP0 | Python 3.14.10
++0000.187s Method: evidence/cong-cu/bang_chung_du_lieu.py drives the unmodified central Service/Store
++0000.187s         (backend/app) with a temporary SQLite database. Every device frame sent (TX), every
++0000.187s         frame returned (RX), the database rows and the event record are printed before/after.
++0000.187s Controlled clock: starts 2026-12-01T09:00:00.000+07:00 (simulated time, not wall-clock time).
++0000.187s Scope: central reminder and assignment logic with a controlled clock. Screen rendering of the waiting time is covered by the existing screen evidence (evidence/UT-12/dong-ho-cho*).
++0000.380s Reminder threshold: 300 s from registration (ER-F08).
++0000.380s [Request A: Table 01 at t=0 s]
++0000.380s   t=09:00:00.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=5aee838c6e0f46ad payload={"category": "SERVICE"}
++0000.455s   RX CALL_RECEIPT -> node=1 request=704abe69 command=a5e6001a payload={"category": "SERVICE", "led": "RED", "request_seq": 1, "revision": 1}
++0000.466s [Request B: Table 02 at t=10 s]
++0000.466s   t=09:00:10.000 TX CALL venue=1 table_node=2 boot=123 token=1 event_id=e5e72b407a8545d4 payload={"category": "BILL"}
++0000.532s   RX CALL_RECEIPT -> node=2 request=f6aea379 command=289d9e2e payload={"category": "BILL", "led": "RED", "request_seq": 2, "revision": 1}
+
++0000.543s ====================================================================================================
++0000.543s ROW 1a | Action/input: Advance an incomplete request to 299.9 s from registration.
++0000.543s ====================================================================================================
++0000.543s Expected: No early reminder. Waiting-age output refreshes at least once per second.
++0000.543s   clock set to 2026-12-01T09:04:59.900+07:00 (A age 299.9 s)
++0000.545s   remind() -> 0 new reminder(s)
++0000.547s   seq | table | state      | dispatch | registered_at | now          | age_s | overdue_at
++0000.547s   ----+-------+------------+----------+---------------+--------------+-------+-----------
++0000.547s   1   | 1     | REGISTERED | NONE     | 09:00:00.000  | 09:04:59.900 | 299.9 | -         
++0000.547s   2   | 2     | REGISTERED | NONE     | 09:00:10.000  | 09:04:59.900 | 289.9 | -         
++0000.547s PASS reminders at 299.9 s | expected=0 | actual=0
++0000.549s PASS OVERDUE events | expected=0 | actual=0
++0000.549s   Screen refresh (>= 1/s) is not part of this data script: see evidence/UT-12/dong-ho-cho-40s.txt.
+
++0000.549s ROW 1a RESULT: PASS (2 checks passed, 0 failed)
+
++0000.549s ====================================================================================================
++0000.549s ROW 1b | Action/input: Advance the request to 300.0 s from registration.
++0000.549s ====================================================================================================
++0000.549s Expected: Eligible from 300 s; reminder at next scheduled update; no duplicate.
++0000.586s   t=09:05:00.000 remind() -> 1
++0000.588s   t=09:05:00.000 remind() again -> 0
++0000.626s   central restarted, remind() -> 0
++0000.628s   seq | table | state      | dispatch | registered_at | now          | age_s | overdue_at  
++0000.628s   ----+-------+------------+----------+---------------+--------------+-------+-------------
++0000.628s   1   | 1     | REGISTERED | NONE     | 09:00:00.000  | 09:05:00.000 | 300.0 | 09:05:00.000
++0000.628s   2   | 2     | REGISTERED | NONE     | 09:00:10.000  | 09:05:00.000 | 290.0 | -           
+
++0000.629s -- OVERDUE events so far (3 rows)
++0000.629s   id | time (+07:00) | type       | result   | table | cat     | seq | request_id | staff | actor    | reason/detail                 
++0000.629s   ---+---------------+------------+----------+-------+---------+-----+------------+-------+----------+-------------------------------
++0000.629s   1  | 09:00:00.000  | REGISTERED | accepted | 1     | SERVICE | 1   | 704abe69   | -     | device:1 | -                             
++0000.629s   2  | 09:00:10.000  | REGISTERED | accepted | 2     | BILL    | 2   | f6aea379   | -     | device:2 | -                             
++0000.629s   3  | 09:05:00.000  | OVERDUE    | accepted | 1     | SERVICE | 1   | 704abe69   | -     | system   | state=REGISTERED;dispatch=NONE
++0000.629s PASS first check at 300.0 s | expected=1 | actual=1
++0000.629s PASS repeated check | expected=0 | actual=0
++0000.629s PASS check after restart | expected=0 | actual=0
++0000.634s PASS A overdue_at | expected=09:05:00.000 | actual=09:05:00.000
++0000.639s PASS B not yet overdue (age 290 s) | expected=None | actual=None
+
++0000.639s ROW 1b RESULT: PASS (5 checks passed, 0 failed)
+
++0000.639s ====================================================================================================
++0000.639s ROW 1c | Action/input: Advance the request to 300.1 s from registration.
++0000.639s ====================================================================================================
++0000.639s Expected: Eligible (>= 300 s); reminder at next scheduled update if not already shown.
++0000.671s   t=09:05:10.100 (B age 300.1 s) remind() -> 1
++0000.673s   seq | table | state      | dispatch | registered_at | now          | age_s | overdue_at  
++0000.673s   ----+-------+------------+----------+---------------+--------------+-------+-------------
++0000.673s   1   | 1     | REGISTERED | NONE     | 09:00:00.000  | 09:05:10.100 | 310.1 | 09:05:00.000
++0000.673s   2   | 2     | REGISTERED | NONE     | 09:00:10.000  | 09:05:10.100 | 300.1 | 09:05:10.100
+
++0000.675s -- DB table events (event record) (4 rows)
++0000.675s   id | time (+07:00) | type       | result   | table | cat     | seq | request_id | staff | actor    | reason/detail                 
++0000.675s   ---+---------------+------------+----------+-------+---------+-----+------------+-------+----------+-------------------------------
++0000.675s   1  | 09:00:00.000  | REGISTERED | accepted | 1     | SERVICE | 1   | 704abe69   | -     | device:1 | -                             
++0000.675s   2  | 09:00:10.000  | REGISTERED | accepted | 2     | BILL    | 2   | f6aea379   | -     | device:2 | -                             
++0000.675s   3  | 09:05:00.000  | OVERDUE    | accepted | 1     | SERVICE | 1   | 704abe69   | -     | system   | state=REGISTERED;dispatch=NONE
++0000.675s   4  | 09:05:10.100  | OVERDUE    | accepted | 2     | BILL    | 2   | f6aea379   | -     | system   | state=REGISTERED;dispatch=NONE
++0000.675s PASS B reminded at 300.1 s | expected=1 | actual=1
++0000.677s PASS A not reminded again | expected=1 | actual=1
++0000.678s PASS total OVERDUE | expected=2 | actual=2
+
++0000.717s ROW 1c RESULT: PASS (3 checks passed, 0 failed)
+
++0000.717s ====================================================================================================
++0000.717s ROW 2 | Action/input: Repeat with acknowledged and accepted states.
++0000.717s ====================================================================================================
++0000.717s Expected: Both still become overdue while incomplete; no age/order reset on ACK, dispatch or acceptance.
++0000.929s [Request C: Table 01 at t=0]
++0000.929s   t=09:00:00.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=e6cc337d9bc04e1a payload={"category": "SERVICE"}
++0001.000s   RX CALL_RECEIPT -> node=1 request=be1d5699 command=280b77b3 payload={"category": "SERVICE", "led": "RED", "request_seq": 1, "revision": 1}
++0001.010s [Request D: Table 02 at t=5]
++0001.010s   t=09:00:05.000 TX CALL venue=1 table_node=2 boot=123 token=1 event_id=6f289c8824074f24 payload={"category": "BILL"}
++0001.086s   RX CALL_RECEIPT -> node=2 request=cc8774d9 command=9ad01115 payload={"category": "BILL", "led": "RED", "request_seq": 2, "revision": 1}
+
++0001.099s -- requests BEFORE ACK/dispatch/accept (2 rows)
++0001.099s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0001.099s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0001.099s   1   | 1     | SERVICE  | REGISTERED | NONE     | 09:00:00.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | be1d5699  
++0001.099s   2   | 2     | BILL     | REGISTERED | NONE     | 09:00:05.000  | -      | -     | 0       | -            | -           | -            | -          | 1       | 1   | cc8774d9  
+
++0001.099s -- t=30 s: manager acknowledges C; dispatches D to staff 1; device shows; staff accepts
++0001.099s   t=09:00:30.000 WEB ack request=be1d5699 expected_version=1 
++0001.139s   -> 200 state=ACKNOWLEDGED dispatch=NONE staff=None version=2
++0001.139s   t=09:00:30.000 WEB dispatch request=cc8774d9 expected_version=1 {"staff_id": 1}
++0001.176s   -> 200 state=REGISTERED dispatch=DISPATCHED staff=1 version=2
++0001.176s   t=09:00:32.000 TX STAFF_POLL venue=1 staff_device=101 boot=777 token=0 event_id=310e89c3885a4596 payload={}
++0001.253s   RX DISPATCH -> node=101 request=cc8774d9 command=cb0b9f84 payload={"assignment_revision": 1, "category": "BILL", "request_seq": 2, "table_id": 2, "table_name": "Bàn 02", "task": "SHOWN"}
++0001.254s   t=09:00:32.000 TX STAFF_APPLIED venue=1 staff_device=101 boot=777 token=0 request=cc8774d9 event_id=e4ad76c5dd054125 payload={"assignment_revision": 1, "task": "SHOWN"}
++0001.295s   RX (nothing returned to the device)
++0001.296s   t=09:00:35.000 TX STAFF_ACCEPT venue=1 staff_device=101 boot=777 token=0 request=cc8774d9 event_id=be3625dafcc64937 payload={"assignment_revision": 1}
++0001.370s   RX ACCEPT_RECEIPT -> node=101 request=cc8774d9 command=d60116bb payload={"assignment_revision": 1, "category": "BILL", "request_seq": 2, "table_id": 2, "table_name": "Bàn 02", "task": "ACCEPTED"}
+
++0001.372s -- requests AFTER ACK/dispatch/accept (t=35 s) (2 rows)
++0001.372s   seq | table | category | state        | dispatch | registered_at | ack_at       | staff | asg_rev | delivered_at | accepted_at  | completed_at | overdue_at | led_rev | ver | request_id
++0001.372s   ----+-------+----------+--------------+----------+---------------+--------------+-------+---------+--------------+--------------+--------------+------------+---------+-----+-----------
++0001.372s   1   | 1     | SERVICE  | ACKNOWLEDGED | NONE     | 09:00:00.000  | 09:00:30.000 | -     | 0       | -            | -            | -            | -          | 2       | 2   | be1d5699  
++0001.372s   2   | 2     | BILL     | REGISTERED   | ACCEPTED | 09:00:05.000  | -            | 1     | 1       | 09:00:32.000 | 09:00:35.000 | -            | -          | 1       | 3   | cc8774d9  
++0001.442s   t=300.0 s remind() -> 1; t=305.0 s remind() -> 1
+
++0001.445s -- requests after reminders (2 rows)
++0001.445s   seq | table | category | state        | dispatch | registered_at | ack_at       | staff | asg_rev | delivered_at | accepted_at  | completed_at | overdue_at   | led_rev | ver | request_id
++0001.445s   ----+-------+----------+--------------+----------+---------------+--------------+-------+---------+--------------+--------------+--------------+--------------+---------+-----+-----------
++0001.445s   1   | 1     | SERVICE  | ACKNOWLEDGED | NONE     | 09:00:00.000  | 09:00:30.000 | -     | 0       | -            | -            | -            | 09:05:00.000 | 2       | 2   | be1d5699  
++0001.445s   2   | 2     | BILL     | REGISTERED   | ACCEPTED | 09:00:05.000  | -            | 1     | 1       | 09:00:32.000 | 09:00:35.000 | -            | 09:05:05.000 | 1       | 3   | cc8774d9  
+
++0001.447s -- DB table events (event record) (8 rows)
++0001.447s   id | time (+07:00) | type         | result   | table | cat     | seq | request_id | staff | actor      | reason/detail                     
++0001.447s   ---+---------------+--------------+----------+-------+---------+-----+------------+-------+------------+-----------------------------------
++0001.447s   1  | 09:00:00.000  | REGISTERED   | accepted | 1     | SERVICE | 1   | be1d5699   | -     | device:1   | -                                 
++0001.447s   2  | 09:00:05.000  | REGISTERED   | accepted | 2     | BILL    | 2   | cc8774d9   | -     | device:2   | -                                 
++0001.447s   3  | 09:00:30.000  | ACKNOWLEDGED | accepted | 1     | SERVICE | 1   | be1d5699   | -     | manager    | -                                 
++0001.447s   4  | 09:00:30.000  | DISPATCHED   | accepted | 2     | BILL    | 2   | cc8774d9   | 1     | manager    | revision=1                        
++0001.447s   5  | 09:00:32.000  | DELIVERED    | accepted | 2     | BILL    | 2   | cc8774d9   | 1     | device:101 | revision=1                        
++0001.447s   6  | 09:00:35.000  | ACCEPTED     | accepted | 2     | BILL    | 2   | cc8774d9   | 1     | staff:1    | revision=1                        
++0001.447s   7  | 09:05:00.000  | OVERDUE      | accepted | 1     | SERVICE | 1   | be1d5699   | -     | system     | state=ACKNOWLEDGED;dispatch=NONE  
++0001.447s   8  | 09:05:05.000  | OVERDUE      | accepted | 2     | BILL    | 2   | cc8774d9   | 1     | system     | state=REGISTERED;dispatch=ACCEPTED
++0001.448s PASS C (ACKNOWLEDGED) overdue at 300 s | expected=09:05:00.000 | actual=09:05:00.000
++0001.448s PASS D (ACCEPTED) overdue at its own 300 s | expected=09:05:05.000 | actual=09:05:05.000
++0001.448s PASS registration time unchanged | expected=['09:00:00.000', '09:00:05.000'] | actual=['09:00:00.000', '09:00:05.000']
++0001.448s PASS seq / order unchanged | expected=[(1, 1), (2, 2)] | actual=[(1, 1), (2, 2)]
++0001.448s PASS states at reminder | expected=[('ACKNOWLEDGED', 'NONE'), ('REGISTERED', 'ACCEPTED')] | actual=[('ACKNOWLEDGED', 'NONE'), ('REGISTERED', 'ACCEPTED')]
++0001.450s PASS OVERDUE reasons | expected=['state=ACKNOWLEDGED;dispatch=NONE', 'state=REGISTERED;dispatch=ACCEPTED'] | actual=['state=ACKNOWLEDGED;dispatch=NONE', 'state=REGISTERED;dispatch=ACCEPTED']
+
++0001.500s ROW 2 RESULT: PASS (6 checks passed, 0 failed)
+
++0001.500s ====================================================================================================
++0001.500s ROW 3 | Action/input: Deliver dispatch receipt, withhold acceptance, then inject explicit matching acceptance.
++0001.500s ====================================================================================================
++0001.500s Expected: Delivered and accepted distinct; no fabricated acceptance or table completion. Pending remains visible.
++0001.699s   t=09:00:00.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=39a26d07fc1e40be payload={"category": "BILL"}
++0001.778s   RX CALL_RECEIPT -> node=1 request=90aaaf18 command=2081c939 payload={"category": "BILL", "led": "RED", "request_seq": 1, "revision": 1}
++0001.792s   t=09:00:00.000 WEB dispatch request=90aaaf18 expected_version=1 {"staff_id": 1}
++0001.830s   -> 200 state=REGISTERED dispatch=DISPATCHED staff=1 version=2
+
++0001.839s -- Staff device polls -> DISPATCH frame
++0001.839s   t=09:00:03.000 TX STAFF_POLL venue=1 staff_device=101 boot=777 token=0 event_id=c652fad373dd44b1 payload={}
++0001.912s   RX DISPATCH -> node=101 request=90aaaf18 command=e2f520c2 payload={"assignment_revision": 1, "category": "BILL", "request_seq": 1, "table_id": 1, "table_name": "Bàn 01", "task": "SHOWN"}
+
++0001.922s -- Device reports the task is SHOWN (delivery receipt)
++0001.922s   t=09:00:03.000 TX STAFF_APPLIED venue=1 staff_device=101 boot=777 token=0 request=90aaaf18 event_id=7c7346352b504ca1 payload={"assignment_revision": 1, "task": "SHOWN"}
++0001.959s   RX (nothing returned to the device)
+
++0001.972s -- Table confirms RED; then staff link lost: the Accept press never reaches the centre
++0001.972s   t=09:00:03.000 TX STATUS_APPLIED venue=1 table_node=1 boot=123 token=1 event_id=eee069b32c524460 payload={"led": "RED", "revision": 1}
++0002.011s   RX (nothing returned to the device)
++0002.011s   12 s pass; the table keeps polling every 4 s; the worker runs watch() every 2 s
++0002.211s   new unresolved flags per watch(): t+2s:0, t+4s:0, t+6s:0, t+8s:0, t+10s:1, t+12s:0
++0002.229s   manager snapshot: dispatch=DELIVERED staff_command={'type': 'DISPATCH', 'status': 'applied', 'attempts': 1, 'error': None, 'applied_at': 1796090403.0}
+
++0002.229s -- Link restored: explicit matching STAFF_ACCEPT
++0002.229s   t=09:00:16.000 TX STAFF_ACCEPT venue=1 staff_device=101 boot=777 token=0 request=90aaaf18 event_id=4458d7de2b4549f8 payload={"assignment_revision": 1}
++0002.305s   RX ACCEPT_RECEIPT -> node=101 request=90aaaf18 command=5110d7ec payload={"assignment_revision": 1, "category": "BILL", "request_seq": 1, "table_id": 1, "table_name": "Bàn 01", "task": "ACCEPTED"}
+
++0002.320s -- DB table requests (1 rows)
++0002.321s   seq | table | category | state      | dispatch | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at  | completed_at | overdue_at | led_rev | ver | request_id
++0002.321s   ----+-------+----------+------------+----------+---------------+--------+-------+---------+--------------+--------------+--------------+------------+---------+-----+-----------
++0002.321s   1   | 1     | BILL     | REGISTERED | ACCEPTED | 09:00:00.000  | -      | 1     | 1       | 09:00:03.000 | 09:00:16.000 | -            | -          | 1       | 3   | 90aaaf18  
+
++0002.323s -- DB table outbox (commands owed to devices) (4 rows)
++0002.323s   rowid | channel | target | type           | rev | status     | attempts | led | request_id | command_id
++0002.323s   ------+---------+--------+----------------+-----+------------+----------+-----+------------+-----------
++0002.324s   1     | table   | 1      | CALL_RECEIPT   | 1   | applied    | 1        | RED | 90aaaf18   | 2081c939  
++0002.324s   2     | staff   | 101    | DISPATCH       | 1   | superseded | 0        | -   | 90aaaf18   | d37db8ea  
++0002.324s   3     | staff   | 101    | DISPATCH       | 1   | applied    | 1        | -   | 90aaaf18   | e2f520c2  
++0002.324s   4     | staff   | 101    | ACCEPT_RECEIPT | 1   | pending    | 1        | -   | 90aaaf18   | 5110d7ec  
+
++0002.326s -- DB table events (event record) (5 rows)
++0002.326s   id | time (+07:00) | type       | result   | table | cat  | seq | request_id | staff | actor      | reason/detail            
++0002.326s   ---+---------------+------------+----------+-------+------+-----+------------+-------+------------+--------------------------
++0002.326s   1  | 09:00:00.000  | REGISTERED | accepted | 1     | BILL | 1   | 90aaaf18   | -     | device:1   | -                        
++0002.326s   2  | 09:00:00.000  | DISPATCHED | accepted | 1     | BILL | 1   | 90aaaf18   | 1     | manager    | revision=1               
++0002.326s   3  | 09:00:03.000  | DELIVERED  | accepted | 1     | BILL | 1   | 90aaaf18   | 1     | device:101 | revision=1               
++0002.326s   4  | 09:00:13.000  | FAILURE    | failed   | 1     | BILL | 1   | 90aaaf18   | 1     | system     | staff_device_contact_lost
++0002.326s   5  | 09:00:16.000  | ACCEPTED   | accepted | 1     | BILL | 1   | 90aaaf18   | 1     | staff:1    | revision=1               
++0002.326s PASS stage after dispatch | expected=DISPATCHED | actual=DISPATCHED
++0002.326s PASS DISPATCH payload | expected={'table_id': 1, 'table_name': 'Bàn 01', 'category': 'BILL', 'assignment_revision': 1, 'request_seq': 1, 'task': 'SHOWN'} | actual={'assignment_revision': 1, 'category': 'BILL', 'request_seq': 1, 'table_id': 1, 'table_name': 'Bàn 01', 'task': 'SHOWN'}
++0002.326s PASS stage after frame left (not yet shown) | expected=DISPATCHED | actual=DISPATCHED
++0002.326s PASS after SHOWN: (stage, delivered, accepted) | expected=('DELIVERED', '09:00:03.000', None) | actual=('DELIVERED', '09:00:03.000', None)
++0002.326s PASS after 12 s without acceptance: still DELIVERED, not accepted | expected=('DELIVERED', None) | actual=('DELIVERED', None)
++0002.326s PASS after explicit accept | expected=('ACCEPTED', '09:00:16.000') | actual=('ACCEPTED', '09:00:16.000')
++0002.326s PASS acceptance does not complete / change LED | expected=('REGISTERED', None, 1) | actual=('REGISTERED', None, 1)
++0002.328s PASS events for request | expected=['REGISTERED', 'DISPATCHED', 'DELIVERED', 'FAILURE', 'ACCEPTED'] | actual=['REGISTERED', 'DISPATCHED', 'DELIVERED', 'FAILURE', 'ACCEPTED']
++0002.330s PASS pending made visible to manager (FAILURE reason) | expected=['staff_device_contact_lost'] | actual=['staff_device_contact_lost']
+
++0002.380s ROW 3 RESULT: PASS (9 checks passed, 0 failed)
+
++0002.380s ====================================================================================================
++0002.380s ROW 4 | Action/input: Reassign and replay old assignment acceptance; complete request then advance clock.
++0002.380s ====================================================================================================
++0002.380s Expected: Old acceptance does not override current assignment; closed request no longer produces an outstanding/reminder presentation.
++0002.581s   t=09:00:00.000 TX CALL venue=1 table_node=1 boot=123 token=1 event_id=7eb6a1d9ef1c4587 payload={"category": "SERVICE"}
++0002.660s   RX CALL_RECEIPT -> node=1 request=e4063ee5 command=7ff8e837 payload={"category": "SERVICE", "led": "RED", "request_seq": 1, "revision": 1}
++0002.671s   t=09:00:00.000 WEB dispatch request=e4063ee5 expected_version=1 {"staff_id": 1}
++0002.711s   -> 200 state=REGISTERED dispatch=DISPATCHED staff=1 version=2
++0002.711s   t=09:00:00.000 TX STAFF_POLL venue=1 staff_device=101 boot=777 token=0 event_id=7b6b143cc15443be payload={}
++0002.791s   RX DISPATCH -> node=101 request=e4063ee5 command=a211453d payload={"assignment_revision": 1, "category": "SERVICE", "request_seq": 1, "table_id": 1, "table_name": "Bàn 01", "task": "SHOWN"}
++0002.792s   t=09:00:00.000 TX STAFF_APPLIED venue=1 staff_device=101 boot=777 token=0 request=e4063ee5 event_id=3b1a4f89ffc842d4 payload={"assignment_revision": 1, "task": "SHOWN"}
++0002.832s   RX (nothing returned to the device)
++0002.844s   t=09:00:00.000 TX STAFF_ACCEPT venue=1 staff_device=101 boot=777 token=0 request=e4063ee5 event_id=c3253ebfda914451 payload={"assignment_revision": 1}
++0002.925s   RX ACCEPT_RECEIPT -> node=101 request=e4063ee5 command=3355e72a payload={"assignment_revision": 1, "category": "SERVICE", "request_seq": 1, "table_id": 1, "table_name": "Bàn 01", "task": "ACCEPTED"}
+
++0002.936s -- Manager reassigns to staff 2 without confirmation, then with confirmation
++0002.937s   t=09:00:20.000 WEB dispatch request=e4063ee5 expected_version=3 {"staff_id": 2}
++0002.976s   -> 409 rejected: Cần xác nhận giao lại việc đã nhận
++0002.977s   t=09:00:20.000 WEB dispatch request=e4063ee5 expected_version=3 {"staff_id": 2, "confirm": true}
++0003.015s   -> 200 state=REGISTERED dispatch=DISPATCHED staff=2 version=4
+
++0003.015s -- Old device (staff 1) polls
++0003.016s   t=09:00:22.000 TX STAFF_POLL venue=1 staff_device=101 boot=777 token=0 event_id=10450f1e0daa41a2 payload={}
++0003.091s   RX DISPATCH_CANCEL -> node=101 request=e4063ee5 command=cef3fddb payload={"assignment_revision": 1, "category": "SERVICE", "reason": "reassigned", "request_seq": 1, "table_id": 1, "table_name": "Bàn 01", "task": "CLEARED"}
+
++0003.091s -- Late acceptance from the OLD assignment (staff 1, revision 1)
++0003.092s   t=09:00:22.000 TX STAFF_ACCEPT venue=1 staff_device=101 boot=777 token=0 request=e4063ee5 event_id=440fd8a6f1c04a10 payload={"assignment_revision": 1}
++0003.134s   RX ERROR -> node=101 request=- command=- payload={"reason": "stale_assignment"}
+
++0003.145s -- requests after late old acceptance (1 rows)
++0003.145s   seq | table | category | state      | dispatch   | registered_at | ack_at | staff | asg_rev | delivered_at | accepted_at | completed_at | overdue_at | led_rev | ver | request_id
++0003.145s   ----+-------+----------+------------+------------+---------------+--------+-------+---------+--------------+-------------+--------------+------------+---------+-----+-----------
++0003.145s   1   | 1     | SERVICE  | REGISTERED | DISPATCHED | 09:00:00.000  | -      | 2     | 2       | -            | -           | -            | -          | 1       | 4   | e4063ee5  
+
++0003.145s -- DB table assignments
++0003.147s   rev | staff | device | assigned     | accepted     | revoked      | reason    
++0003.147s   ----+-------+--------+--------------+--------------+--------------+-----------
++0003.147s   1   | 1     | 101    | 09:00:00.000 | 09:00:00.000 | 09:00:20.000 | reassigned
++0003.147s   2   | 2     | 102    | 09:00:20.000 | -            | -            | -         
+
++0003.147s -- Table completes the request, clock +600 s
++0003.147s   t=09:00:52.000 TX DONE venue=1 table_node=1 boot=123 token=1 event_id=a56c8d6b445641d3 payload={}
++0003.223s   RX DONE_RECEIPT -> node=1 request=e4063ee5 command=9413246b payload={"category": "SERVICE", "led": "OFF", "request_seq": 1, "revision": 2}
++0003.238s   t=09:10:52.000 remind() -> 0; active requests in snapshot: 0
+
++0003.241s -- DB table events (event record) (8 rows)
++0003.241s   id | time (+07:00) | type       | result   | table | cat     | seq | request_id | staff | actor      | reason/detail                              
++0003.241s   ---+---------------+------------+----------+-------+---------+-----+------------+-------+------------+--------------------------------------------
++0003.241s   1  | 09:00:00.000  | REGISTERED | accepted | 1     | SERVICE | 1   | e4063ee5   | -     | device:1   | -                                          
++0003.241s   2  | 09:00:00.000  | DISPATCHED | accepted | 1     | SERVICE | 1   | e4063ee5   | 1     | manager    | revision=1                                 
++0003.241s   3  | 09:00:00.000  | DELIVERED  | accepted | 1     | SERVICE | 1   | e4063ee5   | 1     | device:101 | revision=1                                 
++0003.241s   4  | 09:00:00.000  | ACCEPTED   | accepted | 1     | SERVICE | 1   | e4063ee5   | 1     | staff:1    | revision=1                                 
++0003.241s   5  | 09:00:20.000  | FAILURE    | failed   | 1     | SERVICE | 1   | e4063ee5   | -     | manager    | dispatch:Cần xác nhận giao lại việc đã nhận
++0003.242s   6  | 09:00:20.000  | DISPATCHED | accepted | 1     | SERVICE | 1   | e4063ee5   | 2     | manager    | revision=2;reassigned_from=1               
++0003.242s   7  | 09:00:22.000  | FAILURE    | failed   | 1     | SERVICE | 1   | e4063ee5   | 1     | device:101 | STAFF_ACCEPT:stale_assignment              
++0003.242s   8  | 09:00:52.000  | COMPLETED  | accepted | 1     | SERVICE | 1   | e4063ee5   | 2     | device:1   | closed_from=REGISTERED/DISPATCHED          
++0003.242s PASS reassign of accepted task needs confirmation | expected=Cần xác nhận giao lại việc đã nhận | actual=Cần xác nhận giao lại việc đã nhận
++0003.242s PASS after reassignment (staff, rev, accepted_at) | expected=(2, 2, None) | actual=(2, 2, None)
++0003.242s PASS old device told to drop rev 1 | expected=True | actual=True
++0003.242s PASS late old acceptance did not change current assignment | expected=(2, 2, None, 'DISPATCHED') | actual=(2, 2, None, 'DISPATCHED')
++0003.244s PASS late acceptance recorded as stale | expected=True | actual=True
++0003.244s PASS closed request + 600 s: reminders | expected=0 | actual=0
++0003.246s PASS OVERDUE events | expected=0 | actual=0
++0003.255s PASS no outstanding request on screen | expected=0 | actual=0
+
++0003.298s ROW 4 RESULT: PASS (8 checks passed, 0 failed)
+
++0003.298s ====================================================================================================
++0003.298s SUMMARY UT12-20261201-01
++0003.298s ====================================================================================================
++0003.298s   row | result | checks passed | failed
++0003.298s   ----+--------+---------------+-------
++0003.298s   1a  | PASS   | 2             | 0     
++0003.298s   1b  | PASS   | 5             | 0     
++0003.298s   1c  | PASS   | 3             | 0     
++0003.298s   2   | PASS   | 6             | 0     
++0003.298s   3   | PASS   | 9             | 0     
++0003.298s   4   | PASS   | 8             | 0     
++0003.298s RESULT 33 checks passed, 0 failed -> Overall: PASS
++0003.299s Evidence folder: evidence\UT-12\du-lieu\UT12-20261201-01
++0003.299s Finished: 2026-12-01T16:32:35+07:00

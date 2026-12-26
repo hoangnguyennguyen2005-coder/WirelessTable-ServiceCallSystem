@@ -1,0 +1,3 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,ut11-r1-call,REGISTERED,gateway,device:1,7dd1678a-d1da-4296-93d4-f46ae5695963,1796090401.0,accepted,,1,BILL,1,,2026-12-01T09:00:01.000+07:00
+2,ut11-r1-done,COMPLETED,gateway,device:1,7dd1678a-d1da-4296-93d4-f46ae5695963,1796090462.0,accepted,closed_from=REGISTERED/NONE,1,BILL,1,,2026-12-01T09:01:02.000+07:00

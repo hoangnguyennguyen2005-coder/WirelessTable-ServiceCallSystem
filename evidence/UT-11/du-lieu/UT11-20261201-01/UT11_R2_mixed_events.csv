@@ -1,0 +1,8 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,e274330fdb5c4d56,REGISTERED,gateway,device:1,31dd84ab-a0eb-47c0-b813-60d8012a36b3,1796090400.0,accepted,,1,BILL,1,,2026-12-01T09:00:00.000+07:00
+2,eab60a934d024ab4,REGISTERED,gateway,device:2,0f36b4a3-01f1-46e9-a895-f1128eba2369,1796090405.0,accepted,,2,SERVICE,2,,2026-12-01T09:00:05.000+07:00
+3,880e8d4d163c46c7,REGISTERED,gateway,device:3,ab317ab2-862d-4f43-b89d-85cbde94fda4,1796090410.0,accepted,,3,SERVICE,3,,2026-12-01T09:00:10.000+07:00
+4,f366bd916d5240c3b903ab771c618ecc,ACKNOWLEDGED,web,manager,31dd84ab-a0eb-47c0-b813-60d8012a36b3,1796090410.0,accepted,,1,BILL,1,,2026-12-01T09:00:10.000+07:00
+5,43e72b1e7a3846c48d8c9307f5649f95,DISPATCHED,web,manager,0f36b4a3-01f1-46e9-a895-f1128eba2369,1796090410.0,accepted,revision=1,2,SERVICE,2,2,2026-12-01T09:00:10.000+07:00
+6,fa5dca422ed848ed,DELIVERED,gateway,device:102,0f36b4a3-01f1-46e9-a895-f1128eba2369,1796090410.0,accepted,revision=1,2,SERVICE,2,2,2026-12-01T09:00:10.000+07:00
+7,ba7bc15b30714ff9,ACCEPTED,gateway,staff:2,0f36b4a3-01f1-46e9-a895-f1128eba2369,1796090410.0,accepted,revision=1,2,SERVICE,2,2,2026-12-01T09:00:10.000+07:00

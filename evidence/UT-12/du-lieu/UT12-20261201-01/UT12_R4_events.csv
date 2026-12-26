@@ -1,0 +1,9 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,7eb6a1d9ef1c4587,REGISTERED,gateway,device:1,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090400.0,accepted,,1,SERVICE,1,,2026-12-01T09:00:00.000+07:00
+2,2446b6a717984bf583d5b32ae713df0c,DISPATCHED,web,manager,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090400.0,accepted,revision=1,1,SERVICE,1,1,2026-12-01T09:00:00.000+07:00
+3,3b1a4f89ffc842d4,DELIVERED,gateway,device:101,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090400.0,accepted,revision=1,1,SERVICE,1,1,2026-12-01T09:00:00.000+07:00
+4,c3253ebfda914451,ACCEPTED,gateway,staff:1,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090400.0,accepted,revision=1,1,SERVICE,1,1,2026-12-01T09:00:00.000+07:00
+5,6d27d83eb0e64c799d8276159fe53273,FAILURE,web,manager,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090420.0,failed,dispatch:Cần xác nhận giao lại việc đã nhận,1,SERVICE,1,,2026-12-01T09:00:20.000+07:00
+6,8aaf79bbdf424f6aa65659a85cbcc00d,DISPATCHED,web,manager,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090420.0,accepted,revision=2;reassigned_from=1,1,SERVICE,1,2,2026-12-01T09:00:20.000+07:00
+7,440fd8a6f1c04a10,FAILURE,gateway,device:101,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090422.0,failed,STAFF_ACCEPT:stale_assignment,1,SERVICE,1,1,2026-12-01T09:00:22.000+07:00
+8,a56c8d6b445641d3,COMPLETED,gateway,device:1,e4063ee5-1dfe-4c97-a627-8e6538cbe3e3,1796090452.0,accepted,closed_from=REGISTERED/DISPATCHED,1,SERVICE,1,2,2026-12-01T09:00:52.000+07:00

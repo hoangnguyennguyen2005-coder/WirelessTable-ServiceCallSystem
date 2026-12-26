@@ -36,6 +36,10 @@ Linux/macOS: thay `.\.venv\Scripts\python.exe` bằng `.venv/bin/python`.
 
 ## Chạy demo
 
+**Cách nhanh nhất (Windows):** bấm đúp `Chay-PBL4.bat` ở thư mục gốc. File này tự cài và build nếu máy chưa có, cho chọn Mô phỏng hoặc Phần cứng (cổng COM), rồi mở trình duyệt. Bấm lại khi hệ thống đang chạy thì chỉ mở trình duyệt. Đóng cửa sổ hoặc Ctrl+C để dừng.
+
+Chạy bằng lệnh:
+
 ```powershell
 .\.venv\Scripts\python.exe tools/demo.py --mode simulation
 ```

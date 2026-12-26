@@ -1,0 +1,9 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,e6cc337d9bc04e1a,REGISTERED,gateway,device:1,be1d5699-22af-4efa-84f8-ac00a15185d6,1796090400.0,accepted,,1,SERVICE,1,,2026-12-01T09:00:00.000+07:00
+2,6f289c8824074f24,REGISTERED,gateway,device:2,cc8774d9-d6ba-443e-ae33-beddf66bb7ce,1796090405.0,accepted,,2,BILL,2,,2026-12-01T09:00:05.000+07:00
+3,db7c8b0b3d4748278a066744f2df4168,ACKNOWLEDGED,web,manager,be1d5699-22af-4efa-84f8-ac00a15185d6,1796090430.0,accepted,,1,SERVICE,1,,2026-12-01T09:00:30.000+07:00
+4,38d4d3549f0541d1ab4ceabb0bb17f5b,DISPATCHED,web,manager,cc8774d9-d6ba-443e-ae33-beddf66bb7ce,1796090430.0,accepted,revision=1,2,BILL,2,1,2026-12-01T09:00:30.000+07:00
+5,e4ad76c5dd054125,DELIVERED,gateway,device:101,cc8774d9-d6ba-443e-ae33-beddf66bb7ce,1796090432.0,accepted,revision=1,2,BILL,2,1,2026-12-01T09:00:32.000+07:00
+6,be3625dafcc64937,ACCEPTED,gateway,staff:1,cc8774d9-d6ba-443e-ae33-beddf66bb7ce,1796090435.0,accepted,revision=1,2,BILL,2,1,2026-12-01T09:00:35.000+07:00
+7,5933d3c8-25c3-429e-b913-fd024b61e40f,OVERDUE,worker,system,be1d5699-22af-4efa-84f8-ac00a15185d6,1796090700.0,accepted,state=ACKNOWLEDGED;dispatch=NONE,1,SERVICE,1,,2026-12-01T09:05:00.000+07:00
+8,74ccf70c-118c-4194-a0c4-fde610371524,OVERDUE,worker,system,cc8774d9-d6ba-443e-ae33-beddf66bb7ce,1796090705.0,accepted,state=REGISTERED;dispatch=ACCEPTED,2,BILL,2,1,2026-12-01T09:05:05.000+07:00

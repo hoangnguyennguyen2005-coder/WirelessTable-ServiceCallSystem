@@ -1,0 +1,2 @@
+﻿id,request_id,staff_id,revision,assigned_at,accepted_at,revoked_at,actor,delivered_at,device_id,revoke_reason,cleared_at,assigned_at_iso,accepted_at_iso,revoked_at_iso,delivered_at_iso,cleared_at_iso
+1,cc8774d9-d6ba-443e-ae33-beddf66bb7ce,1,1,1796090430.0,1796090435.0,,manager,1796090432.0,101,,,2026-12-01T09:00:30.000+07:00,2026-12-01T09:00:35.000+07:00,,2026-12-01T09:00:32.000+07:00,

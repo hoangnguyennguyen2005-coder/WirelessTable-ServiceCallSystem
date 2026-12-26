@@ -1,0 +1,8 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,0ec909d9ccfc4cd6,REGISTERED,gateway,device:1,5e143dd8-8321-46ef-9faf-2724e96e9336,1796090400.0,accepted,,1,SERVICE,1,,2026-12-01T09:00:00.000+07:00
+2,31c0cbc87d2f4337854978fc85f33b42,ACKNOWLEDGED,web,manager,5e143dd8-8321-46ef-9faf-2724e96e9336,1796090420.0,accepted,,1,SERVICE,1,,2026-12-01T09:00:20.000+07:00
+3,ut10-r3-done-old,COMPLETED,gateway,device:1,5e143dd8-8321-46ef-9faf-2724e96e9336,1796090482.0,accepted,closed_from=ACKNOWLEDGED/NONE,1,SERVICE,1,,2026-12-01T09:01:22.000+07:00
+4,2a27c3fc631d4d85,REGISTERED,gateway,device:1,ccb2f63c-49b9-4274-9563-eb0a143b2b6b,1796090512.0,accepted,,1,BILL,2,,2026-12-01T09:01:52.000+07:00
+5,ut10-r3-done-old,DUPLICATE,gateway,device:1,5e143dd8-8321-46ef-9faf-2724e96e9336,1796090522.0,duplicate,DONE:completion_retry,1,SERVICE,1,,2026-12-01T09:02:02.000+07:00
+6,4c27217547964409,FAILURE,gateway,device:1,5e143dd8-8321-46ef-9faf-2724e96e9336,1796090522.0,failed,STATUS_APPLIED:stale_device_status,1,SERVICE,1,,2026-12-01T09:02:02.000+07:00
+7,3a36bcfdb96949dd,DUPLICATE,gateway,device:1,5e143dd8-8321-46ef-9faf-2724e96e9336,1796090522.0,duplicate,DONE:completion_retry,1,SERVICE,1,,2026-12-01T09:02:02.000+07:00

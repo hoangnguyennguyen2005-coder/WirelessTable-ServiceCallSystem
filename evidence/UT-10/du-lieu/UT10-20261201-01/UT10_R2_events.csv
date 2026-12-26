@@ -1,0 +1,13 @@
+﻿id,event_id,type,source,actor,request_id,received_at,result,reason,table_id,category,request_seq,staff_id,received_at_iso
+1,ut10-r2-bill,REGISTERED,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090400.0,accepted,,1,BILL,1,,2026-12-01T09:00:00.000+07:00
+2,0b61dd83dace43da,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090430.0,duplicate,CALL:active_request_exists:ignored_SERVICE,1,BILL,1,,2026-12-01T09:00:30.000+07:00
+3,ut10-r2-bill,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090435.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:35.000+07:00
+4,ut10-r2-bill,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+5,625c5d3e55fb4cdb,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:active_request_exists,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+6,8a6e090cc1bf4176,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+7,1fa8a11cebf14e36,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+8,f1aa6668428d44cc,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+9,3957ca4adf204fe1,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+10,ca7fc0cd9ad8417d,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+11,448af4436ccc4585,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
+12,fbc9757bf07645ea,DUPLICATE,gateway,device:1,25f72a37-e7a8-469e-a101-d2183b961892,1796090440.0,duplicate,CALL:registration_retry,1,BILL,1,,2026-12-01T09:00:40.000+07:00
