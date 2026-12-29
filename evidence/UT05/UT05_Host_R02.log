@@ -1,0 +1,14 @@
+HOST AUDIT ONLY | 29 Dec 2026 | mock Arduino Serial/clock/RF24; original hardware evidence UT05_R01_Logic.log remains authoritative for ESP32.
+UT05_GATEWAY_B4 START | ESP32-C3 | CONTROLLED_CLOCK + RF_SINK
+UT05_NOTE RF_SINK is simulated; not physical RF ACK or measured latency.
+UT05_RETRY_ID 1.123.7.1.CALL -> 1.123.7.1.CALL; identical JSON
+UT05_CASE 01_RETRY_IDENTITY PASS | expected: RF_IN=2; same event_id and full JSON | observed RF_IN=2 WINDOW_DROP=0 USB_BAD=0 RF_SINK=1
+UT05_CASE 02_NO_PC_NO_RECEIPT PASS | expected: no downlink without PC reply | observed RF_IN=1 WINDOW_DROP=0 USB_BAD=0 RF_SINK=0
+UT05_CASE 03_SETTLE_TABLE_PIPE PASS | expected: hold at 2ms; send at 3ms; pipe 50 34 01 01 01 | observed RF_IN=1 WINDOW_DROP=0 USB_BAD=0 RF_SINK=1
+UT05_CASE 04_WINDOW_234MS PASS | expected: accepted at 234ms | observed RF_IN=1 WINDOW_DROP=0 USB_BAD=0 RF_SINK=1
+UT05_CASE 05_LATE_REPLY_DROP PASS | expected: 235/250ms rejected; WINDOW_DROP=2 | observed RF_IN=1 WINDOW_DROP=2 USB_BAD=2 RF_SINK=0
+UT05_CASE 06_QUEUED_REPLY_EXPIRES PASS | expected: stale queued downlink dropped | observed RF_IN=1 WINDOW_DROP=1 USB_BAD=0 RF_SINK=0
+UT05_CASE 07_RETRY_GENERATION PASS | expected: old queue dropped; new reply allowed | observed RF_IN=2 WINDOW_DROP=1 USB_BAD=0 RF_SINK=1
+UT05_CASE 08_CORRELATION_FILTER PASS | expected: USB_BAD=4; no RF send | observed RF_IN=1 WINDOW_DROP=2 USB_BAD=4 RF_SINK=0
+UT05_CASE 09_TABLE_STAFF_ISOLATION PASS | expected: table pipe 50 34 01 01 01; staff 50 34 01 02 01 | observed RF_IN=2 WINDOW_DROP=0 USB_BAD=0 RF_SINK=2
+UT05_SUMMARY 9/9 PASS

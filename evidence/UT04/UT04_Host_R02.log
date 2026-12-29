@@ -1,0 +1,10 @@
+HOST AUDIT ONLY | 29 Dec 2026 | g++ C++17, cJSON shared library, mock Arduino Serial/clock/RF24.
+The firmware labels name the intended MCU; this run was not executed on ESP32-C3.
+UT04_START | ESP32-C3 | RAW RF FIXTURES + RF SINK (no physical RF)
+UT04_CASE U04_01_CALL_VECTORS PASS | expected: independent BILL and SERVICE reference bytes, CRC and JSON | RF_IN=2 RF_BAD=0 USB_BAD=0 RF_SINK=0
+UT04_CASE U04_02_UPLINK_TYPES PASS | expected: 8 other supported uplink types and key payload fields | RF_IN=8 RF_BAD=0 USB_BAD=0 RF_SINK=0
+UT04_CASE U04_03_INVALID_RAW PASS | expected: 30/32, CRC, version, kind, venue, ID, token, category, flags, role rejected | RF_IN=0 RF_BAD=11 USB_BAD=0 RF_SINK=0
+UT04_CASE U04_04_MAX_IDS PASS | expected: table 24 and staff 102; uint32 and uint16 maximum IDs | RF_IN=2 RF_BAD=0 USB_BAD=0 RF_SINK=0
+UT04_CASE U04_05_REPLY_CORRELATION PASS | expected: 4 wrong IDs rejected; valid receipt encoded on table pipe | RF_IN=1 RF_BAD=0 USB_BAD=4 RF_SINK=1
+UT04_CASE U04_06_KNOWN_TAG PASS | expected: wrong known-tag revision/token rejected; matching APPLIED accepted | RF_IN=2 RF_BAD=2 USB_BAD=0 RF_SINK=1
+UT04_SUMMARY 6/6 PASS

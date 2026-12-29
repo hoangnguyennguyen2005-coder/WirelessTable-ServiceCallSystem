@@ -1,0 +1,7 @@
+HOST AUDIT ONLY | 29 Dec 2026 | simulated serial byte buffer and simulated elapsed time; no physical USB, RF, or cable disconnect.
+2026-12-29T11:18:55.684+07:00 PASS 01 table CALL, staff POLL, DONE; correlated uplink USB and RF sink
+2026-12-29T11:18:55.686+07:00 PASS 02 split, joined, 4096 bytes
+2026-12-29T11:18:55.687+07:00 PASS 03 4097 rejected, partial timeout >2 s
+2026-12-29T11:18:55.688+07:00 PASS 04 absent PC reply, expired reply and wrong recipient/replay
+2026-12-29T11:18:55.689+07:00 PASS 05 simulated CDC link-state transition; physical reconnect separate
+2026-12-29T11:18:55.689+07:00 UT06_LOGIC_USB_SUMMARY 5/5 PASS (host simulated USB; RF sink; virtual RF time)
