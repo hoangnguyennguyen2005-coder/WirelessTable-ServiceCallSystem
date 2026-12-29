@@ -1,0 +1,193 @@
+2026-12-29T16:46:56.573+07:00 UT06 R03B | ESP32-C3 USB | COM8 115200 | Python 3.12.10
+2026-12-29T16:46:56.574+07:00 Local source SHA256 UT06_R03B.py 0c328e123fe9eeb114f0bd29769e748ff54d178dce152957356f4ef26810e190
+2026-12-29T16:46:56.574+07:00 Local source SHA256 Gateway_UT06_R03B.ino d41a1e8794b670051c11b0784468a6e6041f26ae8283db4511942ff928138864
+2026-12-29T16:46:58.188+07:00 PC > TEST VERSION
+ [13 bytes]
+2026-12-29T16:46:58.188+07:00 GW > UT06_R03B LIMIT=4096 RX_REQUEST=8192
+2026-12-29T16:46:58.189+07:00 PC > TEST RESET
+ [11 bytes]
+2026-12-29T16:46:58.190+07:00 GW > UT06_RESET OK
+2026-12-29T16:46:58.190+07:00 PC > TEST RX 0201010001007b000000070000000b00000000000002000000000000007039
+ [71 bytes]
+2026-12-29T16:46:58.193+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.11.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:46:58.193+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.193+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.194+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.11.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:46:58.197+07:00 GW > UT06_RX LEN=277 CRC=790B RESULT=ACCEPT
+2026-12-29T16:46:58.198+07:00 GW > RF_SINK 5034010101 0210010001007B000000070000000B0001000000010200000000000000A6DA
+2026-12-29T16:46:58.198+07:00 PC > TEST RX 020801006500c8010000000000000c0000000000000000000000000000ecbb
+ [71 bytes]
+2026-12-29T16:46:58.200+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"STAFF_POLL","event_id":"101.456.0.12.STAFF_POLL","node_id":101,"boot_id":456,"call_token":0,"request_id":null,"command_id":null,"payload":{}}
+2026-12-29T16:46:58.200+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.201+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.201+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"STAFF_STATUS","event_id":"101.456.0.12.STAFF_POLL","node_id":101,"boot_id":456,"call_token":0,"request_id":null,"command_id":null,"payload":{"open_tasks":0}}
+ [209 bytes]
+2026-12-29T16:46:58.203+07:00 GW > UT06_RX LEN=208 CRC=9A6C RESULT=ACCEPT
+2026-12-29T16:46:58.204+07:00 GW > RF_SINK 5034010201 021B01006500C8010000000000000C000000000000000000000000000052BF
+2026-12-29T16:46:58.204+07:00 PC > TEST RX 0203010001007b000000070000000d000000000000020000000000000033a6
+ [71 bytes]
+2026-12-29T16:46:58.206+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"DONE","event_id":"1.123.7.13.DONE","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{}}
+2026-12-29T16:46:58.206+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.207+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.207+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"DONE_RECEIPT","event_id":"1.123.7.13.DONE","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"OFF","revision":3,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:46:58.210+07:00 GW > UT06_RX LEN=277 CRC=9326 RESULT=ACCEPT
+2026-12-29T16:46:58.210+07:00 GW > RF_SINK 5034010101 0212010001007B000000070000000D00030000000002000000000000000024
+2026-12-29T16:46:58.211+07:00 PASS 01 table CALL, staff POLL, DONE; correlated uplink USB and RF sink
+2026-12-29T16:46:58.211+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:46:58.214+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=3 RF_BAD=0 USB_BAD=0 WINDOW_DROP=0 RF_SINK=3 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:46:58.214+07:00 PC > TEST RX 0201010001007b000000070000000e00000000000001000000000000004bc4
+ [71 bytes]
+2026-12-29T16:46:58.216+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.14.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"SERVICE"}}
+2026-12-29T16:46:58.216+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.217+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.217+07:00 PC > {"protocol_version":2,"venue_id":1,"mes [39 bytes]
+2026-12-29T16:46:58.341+07:00 PC > sage_type":"CALL_RECEIPT","event_id":"1.123.7.14.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"SERVICE","led":"RED","revision":1,"request_seq":42}}
+ [242 bytes]
+2026-12-29T16:46:58.346+07:00 GW > UT06_RX LEN=280 CRC=AA88 RESULT=ACCEPT
+2026-12-29T16:46:58.347+07:00 GW > RF_SINK 5034010101 0210010001007B000000070000000E00010000000101000000000000009D27
+2026-12-29T16:46:58.347+07:00 PC > TEST RX 0201010001007b000000070000000f0000000000000200000000000000c2a2
+ [71 bytes]
+2026-12-29T16:46:58.349+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.15.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:46:58.349+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.349+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.349+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.15.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+{"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123 [556 bytes]
+2026-12-29T16:46:58.355+07:00 GW > UT06_RX LEN=277 CRC=E49B RESULT=ACCEPT
+2026-12-29T16:46:58.356+07:00 GW > UT06_RX LEN=277 CRC=E49B RESULT=ACCEPT
+2026-12-29T16:46:58.356+07:00 GW > RF_SINK 5034010101 0210010001007B000000070000000F00010000000102000000000000001441
+2026-12-29T16:46:58.357+07:00 GW > RF_SINK 5034010101 0210010001007B000000070000000F00010000000102000000000000001441
+2026-12-29T16:46:58.357+07:00 PC > TEST RX 0201010001007b000000070000001000000000000002000000000000009ab3
+ [71 bytes]
+2026-12-29T16:46:58.360+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.16.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:46:58.360+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.360+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.360+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.16.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}                                                                                    [4097 bytes]
+2026-12-29T16:46:58.387+07:00 GW > UT06_RX LEN=4096 CRC=7549 RESULT=ACCEPT
+2026-12-29T16:46:58.387+07:00 CHECK PC_LEN=4096 MCU_LEN=4096 PC_CRC=7549 MCU_CRC=7549 RESULT=ACCEPT
+2026-12-29T16:46:58.388+07:00 GW > RF_SINK 5034010101 0210010001007B000000070000001000010000000102000000000000004C50
+2026-12-29T16:46:58.388+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:46:58.388+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=6 RF_BAD=0 USB_BAD=0 WINDOW_DROP=0 RF_SINK=7 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:46:58.388+07:00 PASS 02 split, joined, 4096 bytes
+2026-12-29T16:46:58.388+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:46:58.389+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=6 RF_BAD=0 USB_BAD=0 WINDOW_DROP=0 RF_SINK=7 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:46:58.390+07:00 PC > TEST RX 0201010001007b00000007000000110000000000000200000000000000661d
+ [71 bytes]
+2026-12-29T16:46:58.393+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.17.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:46:58.393+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.393+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.393+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.17.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}                                                                                    [4098 bytes]
+2026-12-29T16:46:58.418+07:00 GW > UT06_RX LEN=4097 CRC=B19A RESULT=OVERSIZE
+2026-12-29T16:46:58.420+07:00 CHECK PC_LEN=4097 MCU_LEN=4097 PC_CRC=B19A MCU_CRC=B19A RESULT=OVERSIZE
+2026-12-29T16:46:58.669+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:46:58.671+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=7 RF_BAD=0 USB_BAD=1 WINDOW_DROP=0 RF_SINK=7 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:46:58.671+07:00 PC > TEST RX 0201010001007b0000000700000012000000000000020000000000000043fe
+ [71 bytes]
+2026-12-29T16:46:58.674+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.18.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:46:58.674+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:46:58.675+07:00 GW > UT06_ADV OK
+2026-12-29T16:46:58.675+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.18.CALL","node_id":1,"boot_ [112 bytes]
+2026-12-29T16:47:01.034+07:00 PC > id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [166 bytes]
+2026-12-29T16:47:01.036+07:00 GW > UT06_RX LEN=277 CRC=756E RESULT=TIMEOUT
+2026-12-29T16:47:01.037+07:00 CHECK PC_LEN=277 MCU_LEN=277 PC_CRC=756E MCU_CRC=756E RESULT=TIMEOUT
+2026-12-29T16:47:01.283+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:01.286+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=8 RF_BAD=0 USB_BAD=2 WINDOW_DROP=0 RF_SINK=7 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:47:01.286+07:00 PASS 03 4097 rejected, partial timeout >2 s
+2026-12-29T16:47:01.286+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:01.288+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=8 RF_BAD=0 USB_BAD=2 WINDOW_DROP=0 RF_SINK=7 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:47:01.289+07:00 PC > TEST RX 0201010001007b00000007000000130000000000000200000000000000bf50
+ [71 bytes]
+2026-12-29T16:47:01.293+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.19.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:47:01.293+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:47:01.294+07:00 GW > UT06_ADV OK
+2026-12-29T16:47:01.294+07:00 PC > TEST ADV 250
+ [13 bytes]
+2026-12-29T16:47:01.295+07:00 GW > UT06_ADV OK
+2026-12-29T16:47:01.549+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:01.553+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=9 RF_BAD=0 USB_BAD=2 WINDOW_DROP=0 RF_SINK=7 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:47:01.553+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.19.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:01.557+07:00 GW > UT06_RX LEN=277 CRC=520A RESULT=INVALID
+2026-12-29T16:47:01.798+07:00 PC > TEST RX 0201010001007b000000070000001400000000000002000000000000002828
+ [71 bytes]
+2026-12-29T16:47:01.805+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.20.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:47:01.805+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:47:01.806+07:00 GW > UT06_ADV OK
+2026-12-29T16:47:01.806+07:00 PC > {"protocol_version":2,"venue_id":2,"message_type":"CALL_RECEIPT","event_id":"1.123.7.20.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:01.807+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.20.CALL","node_id":2,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:01.808+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.20.CALL","node_id":1,"boot_id":999,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:01.809+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.20.CALL","node_id":1,"boot_id":123,"call_token":8,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:01.810+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.19.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:01.815+07:00 GW > UT06_RX LEN=277 CRC=60BA RESULT=INVALID
+2026-12-29T16:47:01.819+07:00 GW > UT06_RX LEN=277 CRC=AB12 RESULT=INVALID
+2026-12-29T16:47:01.819+07:00 GW > UT06_RX LEN=277 CRC=0135 RESULT=INVALID
+2026-12-29T16:47:01.820+07:00 GW > UT06_RX LEN=277 CRC=C7FF RESULT=INVALID
+2026-12-29T16:47:01.821+07:00 GW > UT06_RX LEN=277 CRC=520A RESULT=INVALID
+2026-12-29T16:47:02.063+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.20.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:02.067+07:00 GW > UT06_RX LEN=277 CRC=0FE0 RESULT=ACCEPT
+2026-12-29T16:47:02.068+07:00 GW > RF_SINK 5034010101 0210010001007B00000007000000140001000000010200000000000000FECB
+2026-12-29T16:47:02.068+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:02.069+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=10 RF_BAD=0 USB_BAD=8 WINDOW_DROP=3 RF_SINK=8 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:47:02.069+07:00 PASS 04 absent PC reply, expired reply and wrong recipient/replay
+2026-12-29T16:47:02.069+07:00 PC > TEST RX 0201010001007b00000007000000150000000000000200000000000000d486
+ [71 bytes]
+2026-12-29T16:47:02.072+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.21.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:47:02.072+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:47:02.073+07:00 GW > UT06_ADV OK
+2026-12-29T16:47:02.073+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:02.074+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=11 RF_BAD=0 USB_BAD=8 WINDOW_DROP=3 RF_SINK=8 ACTIVE=2 DOWN=0 LINK=UP
+2026-12-29T16:47:02.074+07:00 PC > TEST LINK DOWN
+ [15 bytes]
+2026-12-29T16:47:02.074+07:00 GW > UT06_LINK DOWN
+2026-12-29T16:47:02.225+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:02.226+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=11 RF_BAD=0 USB_BAD=8 WINDOW_DROP=3 RF_SINK=8 ACTIVE=0 DOWN=0 LINK=DOWN
+2026-12-29T16:47:02.226+07:00 PC > TEST LINK UP
+ [13 bytes]
+2026-12-29T16:47:02.227+07:00 GW > UT06_LINK UP
+2026-12-29T16:47:02.278+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.21.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:02.281+07:00 GW > UT06_RX LEN=277 CRC=2884 RESULT=INVALID
+2026-12-29T16:47:02.530+07:00 PC > TEST RX 0201010001007b00000007000000160000000000000200000000000000f165
+ [71 bytes]
+2026-12-29T16:47:02.562+07:00 GW > {"protocol_version":2,"venue_id":1,"message_type":"CALL","event_id":"1.123.7.22.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":null,"command_id":null,"payload":{"category":"BILL"}}
+2026-12-29T16:47:02.563+07:00 PC > TEST ADV 3
+ [11 bytes]
+2026-12-29T16:47:02.564+07:00 GW > UT06_ADV OK
+2026-12-29T16:47:02.564+07:00 PC > {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","event_id":"1.123.7.22.CALL","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"category":"BILL","led":"RED","revision":1,"request_seq":42}}
+ [278 bytes]
+2026-12-29T16:47:02.587+07:00 GW > UT06_RX LEN=277 CRC=4128 RESULT=ACCEPT
+2026-12-29T16:47:02.589+07:00 GW > RF_SINK 5034010101 0210010001007B000000070000001600010000000102000000000000002786
+2026-12-29T16:47:02.589+07:00 PC > TEST STATS
+ [11 bytes]
+2026-12-29T16:47:02.592+07:00 GW > UT06_STATS BOOT=3511544103 RF_IN=12 RF_BAD=0 USB_BAD=9 WINDOW_DROP=4 RF_SINK=9 ACTIVE=1 DOWN=0 LINK=UP
+2026-12-29T16:47:02.594+07:00 PASS 05 simulated CDC link-state transition; physical reconnect separate
+2026-12-29T16:47:02.598+07:00 UT06_LOGIC_USB_SUMMARY 5/5 PASS (RF sink; virtual RF time)

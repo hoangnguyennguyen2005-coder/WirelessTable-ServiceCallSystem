@@ -40,29 +40,27 @@ Host audit uses C++17 and system cJSON; not an Arduino/ESP32 compilation.
    These are logic deadlines under controlled clock; actual 5 s/10 s
    registration/contact deadlines belong to table behavior and IT.
  
-4. UT06: upload Gateway_UT06/Gateway_UT06.ino.
-   py -3.12 Run_Gateway_UT.py 06 COM8 2>&1 | Tee-Object ..\Evidence\UT06\UT06_R03_USB.log
+4. UT06 R03B: upload Gateway_UT06_R03B/Gateway_UT06_R03B.ino.
+   py -3.12 UT06_R03B.py COM8
+   The driver creates a timestamped UTF-8 log in ../Evidence/UT06.
+   Archive the original under evidence/UT06 at repository root.
+   Leave the cable connected throughout. R03B passed 5/5 on 29 Dec 2026.
    Expected UT06_LOGIC_USB_SUMMARY 5/5 PASS:
    valid table/staff/DONE frames, split and joined NDJSON, 4096 B accepted,
    4097 B rejected, actual parser partial timeout, absent/expired/wrong/replayed
    replies suppressed, logic cleanup and same-boot recovery with link-state stub.
    No actual Radio TX or production PC commit in this fixture.
-   Then execute physical USB recovery separately:
-   py -3.12 Run_Gateway_UT.py 06-reconnect COM8 2>&1 | Tee-Object ..\Evidence\UT06\UT06_R04_USB_Reconnect.log
-   When prompted, physically unplug USB, wait >=5 s, reconnect, then Enter.
-   Expected UT06_PHYSICAL_USB_RECONNECT PASS. Boot ID may change if USB
-   also powers board; save video showing physical cable and conditions.
-   Same-boot disconnect branch covered separately by controlled link input.
-   If actual COM becomes different, record and rerun with current COM.
-   UT06 final PASS after both physical runs succeed. Prior R02 USB subset
-   PASS retained, prior R01 failure retained. Host 5/5 is only simulated USB.
- 
-5. Restore GatewayFull/GatewayFull.ino. Only now resume integration tests.
-   Optional local SPI check on actual wired gateway with GatewayFull:
-   Serial Monitor 115200 New Line, STATUS -> RADIO=OK. No peer required.
-   It proves chip detection, not delivery/latency. Do not require real RF for
-   codec or scheduler unit tests.
- 
+   R04 physical reconnect passed separately on the earlier Gateway_UT06
+   fixture after a reboot. R03B case 05 simulates link loss in one boot.
+   Preserve the original R03 failure and R04 log. For historical R04
+   reproduction only, upload Gateway_UT06/Gateway_UT06.ino and run:
+   py -3.12 Run_Gateway_UT.py 06-reconnect COM8
+   Unplug when prompted, wait at least 5 s, reconnect and press Enter.
+   Save any rerun under a new name.
+
+5. Restore firmware/GatewayFull/GatewayFull.ino from the repository root.
+   Resume integration tests only after restoring the application firmware.
+
 HostAudit reproduction (Linux, g++ C++17, cJSON shared library):
    cd HostAudit
    g++ -std=c++17 -I. host04.cpp -l:libcjson.so.1 -o host04
@@ -70,4 +68,4 @@ HostAudit reproduction (Linux, g++ C++17, cJSON shared library):
    g++ -std=c++17 -I. host06binary.cpp -l:libcjson.so.1 -o host06binary
    python3 host06test.py
 HostAudit logs are clearly labelled as host; never claim physical RF or USB
-from these logs. Actual ESP32 compilation / runs of revised sketches pending.
+from these logs.
