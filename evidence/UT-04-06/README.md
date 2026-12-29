@@ -1,4 +1,16 @@
-# UT-04 to UT-06 evidence
+# Gateway unit tests · 29 December 2026
+
+The isolated gateway is the unit under test. A PC driver supplies USB messages and the fixture records outgoing frames at an RF sink. These tests do not demonstrate over-air delivery or a WebApp commit.
+
+| Test | Decision | Evidence and interpretation |
+| --- | --- | --- |
+| UT04 | PASS on host | [6/6 codec cases](../UT04/UT04_Host_R02.log) cover reference frames, invalid inputs, maximum IDs and known-tag checks. [R01](../UT04/UT04_R01.log) is the Python reference. |
+| UT05 | PASS on ESP32-C3 | [9/9 controlled cases](../UT05/UT05_R01_Logic.log) show stable retry identity, correct routing and rejection at 235 ms. The earlier 10.8 s endpoint failure remains open for UT03/IT03. |
+| UT06 | FAIL on USB R03, reconnect PASS | [R03](../UT06/UT06_R03_USB.log) passed cases 01–02. A 4097-byte payload plus LF produced an unexpected RF sink response for sequence 17. The timeout subtest and cases 04–05 did not run. [R04](../UT06/UT06_R04_USB_Reconnect.log) confirms a new boot, no stale reply and one valid response for sequence 32. [Host 5/5](../UT06/UT06_Host_R03.log) used simulated USB. |
+
+The two new PowerShell logs use UTF-16 LE. Download to read them if GitHub treats them as binary. Preserve both originals. Rerun the full USB matrix under a new run ID after investigating the receive path. See [gateway fixtures](../../tools/gateway_unit/Code/).
+
+## Archived November runs
 
 | Test | Logs | What the results show |
 | --- | --- | --- |
