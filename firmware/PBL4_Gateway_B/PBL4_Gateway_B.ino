@@ -1,4 +1,4 @@
-/* PBL4 Gateway B R01 — ESP32-C3 + nRF24L01+ (UT-06 wiring).
+/* PBL4 Gateway B R02 — ESP32-C3 + nRF24L01+ (UT-06 wiring).
  * RF: Protocol v2, 31 bytes LE, CRC16-CCITT-FALSE over bytes 0..28.
  * USB: NDJSON v2, 115200 8N1, LF, up to 4096 bytes before LF.
  * Build: ESP32C3 Dev Module, USB CDC On Boot Enabled, RF24 1.6.2.
@@ -11,6 +11,8 @@
  * RF data field at offset 23: mV on telemetry uplink, table_id on
  * DISPATCH/ACCEPT_RECEIPT/DISPATCH_CANCEL, open_tasks on STAFF_STATUS,
  * reason code on ERROR. Offset 14 on a reply echoes its contact sequence.
+ * TASK_NAME (kind 28) carries 13 ASCII bytes of the table name at offset 16..28;
+ * it follows any staff reply whose payload has table_label.
  * PC is the sole source of application receipts and workflow state.
  */
 #include <Arduino.h>
@@ -45,7 +47,8 @@ class Gateway {
     Call = 1, Poll = 2, Done = 3, Applied = 4, DeviceStatus = 5, Hello = 6,
     StaffPoll = 8, StaffApplied = 9, StaffAccept = 10,
     CallReceipt = 16, SetStatus = 17, DoneReceipt = 18,
-    Dispatch = 24, AcceptReceipt = 25, Cancel = 26, StaffStatus = 27, Error = 255,
+    Dispatch = 24, AcceptReceipt = 25, Cancel = 26, StaffStatus = 27, TaskName = 28,
+    Error = 255,
   };
 
   struct Frame {
@@ -53,6 +56,7 @@ class Gateway {
     uint16_t node{}, sequence{}, data{};
     uint32_t boot{}, reference{}, revision{}, tag{};
     uint8_t state{}, category{}, flags{};
+    char text[14]{};  // TASK_NAME only
   };
   struct Contact {
     Frame uplink{};
@@ -155,6 +159,7 @@ class Gateway {
     put16(bytes + 14, f.sequence); put32(bytes + 16, f.revision);
     bytes[20] = f.state; bytes[21] = f.category; bytes[22] = f.flags;
     put16(bytes + 23, f.data); put32(bytes + 25, f.tag);
+    if (f.kind == TaskName) memcpy(bytes + 16, f.text, 13);
     put16(bytes + 29, crc16(bytes, 29));
   }
   static bool decodeUplink(const uint8_t *b, size_t length, Frame &f) {
@@ -427,8 +432,24 @@ class Gateway {
     f.tag = tagFor(command, f);
     down[(downHead + downCount) % QueueSize] = RadioReply{f, window.generation};
     ++downCount;
+    queueTaskName(payload, f, window.generation);
     if (command) commandAck(f, command);
     return true;
+  }
+
+  // A name frame is display text only: losing it never affects the workflow, and the PC
+  // repeats the label in STAFF_STATUS on every poll.
+  void queueTaskName(const cJSON *payload, const Frame &reply, uint32_t generation) {
+    if (reply.kind != Dispatch && reply.kind != AcceptReceipt && reply.kind != StaffStatus) return;
+    const char *label = string(payload, "table_label");
+    Frame f;
+    if (!label || !label[0] || downCount == QueueSize ||
+        !number(payload, "request_seq", f.reference) || !f.reference) return;
+    f.kind = TaskName;
+    f.node = reply.node; f.boot = reply.boot; f.sequence = reply.sequence;
+    strncpy(f.text, label, 13);
+    down[(downHead + downCount) % QueueSize] = RadioReply{f, generation};
+    ++downCount;
   }
 
   void sendOneRadioReply() {
@@ -471,7 +492,7 @@ class Gateway {
 
   void status() {
     char line[270];
-    snprintf(line, sizeof(line), "STATUS FW=PBL4-GW-B-R01 RADIO=%s VENUE=%u CH=76 RF=31 USB=NDJSON2 WIN_MS=250 "
+    snprintf(line, sizeof(line), "STATUS FW=PBL4-GW-B-R02 RADIO=%s VENUE=%u CH=76 RF=31 USB=NDJSON2 WIN_MS=250 "
              "RF_IN=%lu RF_BAD=%lu USB_BAD=%lu WINDOW_DROP=%lu TX_ACK=%lu TX_FAIL=%lu QUEUE_DROP=%lu",
              radioReady && radio.isChipConnected() ? "OK" : "FAIL", unsigned(Venue),
              (unsigned long)rfIn, (unsigned long)rfRejected, (unsigned long)usbRejected, (unsigned long)expired,
@@ -494,7 +515,7 @@ class Gateway {
     input[used] = '\0';
     if (!PcBench) {
       if (equal(input, "PING")) {
-        enqueueUsb("PONG PBL4-GW-B-R01");
+        enqueueUsb("PONG PBL4-GW-B-R02");
         return;
       }
       if (equal(input, "STATUS")) {

@@ -2,6 +2,8 @@
 
 Sketch [PBL4_Gateway_B.ino](../firmware/PBL4_Gateway_B/PBL4_Gateway_B.ino) dùng cùng mạch UT-06 và giữ các lệnh chẩn đoán của R01. Mở sketch trong thư mục `firmware/PBL4_Gateway_B`. [Phương án B](https://docs.google.com/document/d/1OBTQ_S2pkf3wWKKqeCmY9V37gosZpCLJ-DULTzvpLpU/edit) · [Logbook ECE411](https://docs.google.com/document/d/1cgZ2Ah7xPj9pMx1PBW8e7ucmRjqLIAIC/edit)
 
+Thiết bị tay 101 dùng sketch [StaffFull.ino](../firmware/StaffFull/StaffFull.ino) (Arduino Pro Mini, thư viện RF24 và SSD1306Ascii). Muốn màn hình thiết bị tay hiện tên bàn đặt trên web thì phải nạp cả gateway R02 và sketch này. Thiếu một trong hai, màn hình vẫn hiện `BAN nn`.
+
 1. Rút USB và kiểm dây theo bảng. Cắm lại cáp USB dữ liệu vào PC.
 
    | nRF24L01+ | ESP32-C3 |
@@ -16,7 +18,7 @@ Sketch [PBL4_Gateway_B.ino](../firmware/PBL4_Gateway_B/PBL4_Gateway_B.ino) dùng
    | IRQ | Để trống |
 
 2. Trong Arduino IDE, dùng **ESP32 core 3.3.12** và **RF24 1.6.2**, chọn **ESP32C3 Dev Module**, bật **USB CDC On Boot** và chọn đúng COM. Bấm **Verify**, sau đó **Upload** với `PBL4_PC_BENCH=0`.
-3. Mở Serial Monitor ở **115200 baud + New Line**. `PING` phải trả `PONG PBL4-GW-B-R01`. `STATUS` phải có `RADIO=OK`, `VENUE=1`, `CH=76`, `RF=31` và `USB=NDJSON2`. Gửi `TEST CALL` để nhận JSON `CALL` cho bàn 1, loại `BILL`. Dán dòng dưới đây trong 60 giây, kiểm trace bắt đầu bằng `TEST TX 0210`, gửi `TEST STOP` rồi đóng Serial Monitor.
+3. Mở Serial Monitor ở **115200 baud + New Line**. `PING` phải trả `PONG PBL4-GW-B-R02`. `STATUS` phải có `RADIO=OK`, `VENUE=1`, `CH=76`, `RF=31` và `USB=NDJSON2`. Gửi `TEST CALL` để nhận JSON `CALL` cho bàn 1, loại `BILL`. Dán dòng dưới đây trong 60 giây, kiểm trace bắt đầu bằng `TEST TX 0210`, gửi `TEST STOP` rồi đóng Serial Monitor.
 
    ```json
    {"protocol_version":2,"venue_id":1,"message_type":"CALL_RECEIPT","node_id":1,"boot_id":123,"call_token":7,"request_id":"01234567-89ab-cdef-0123-456789abcdef","command_id":null,"payload":{"led":"RED","revision":1,"category":"BILL","request_seq":1}}

@@ -6,6 +6,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.config import Config
+from app.domain.models import DomainError
 from app.main import create_app
 from helpers import event
 
@@ -211,3 +212,43 @@ def test_database_of_another_venue_is_refused(tmp_path):
     other = create_app(Config(mode="hardware", data_dir=str(tmp_path / "branch2"), venue_id=2))
     with TestClient(other) as c:
         assert c.get("/api/health").json()["venue_id"] == 2
+
+
+def test_table_add_and_delete(tmp_path):
+    app = create_app(Config(mode="hardware", data_dir=str(tmp_path)))
+    with TestClient(app) as c:
+        service = app.state.service
+
+        def add(**table):
+            return c.post("/api/config/tables", json=table)
+
+        def names():
+            return {t["id"]: t["name"] for t in c.get("/api/snapshot").json()["tables"]}
+
+        assert [add(node_id=n, name=f"Bàn {n}").json()["id"] for n in (1, 2, 3)] == [1, 2, 3]
+        clash = add(node_id=2, name="Bàn 4")
+        assert clash.status_code == 409 and "Bàn 2" in clash.json()["detail"]
+        # A table with an open request cannot be deleted; nothing changes.
+        r = service.event(event(node_id=2))["request"]
+        assert c.post("/api/config/tables/2/delete").status_code == 409
+        service.event(event("DONE", node_id=2))
+        assert c.post("/api/config/tables/2/delete").status_code == 200
+        assert c.post("/api/config/tables/2/delete").status_code == 404
+        assert names() == {1: "Bàn 1", 3: "Bàn 3"}
+        # History survives, and the removed button is no longer accepted.
+        assert c.get("/api/history").json()["items"][0]["table_name"] == "Bàn 2"
+        assert c.get(f"/api/requests/{r['id']}").status_code == 200
+        with pytest.raises(DomainError, match="unknown_node"):
+            service.event(event(node_id=2, token=2))
+        # The node number can be used again at once.
+        assert add(node_id=2, name="Sân").json()["id"] == 2
+        assert names() == {1: "Bàn 1", 2: "Sân", 3: "Bàn 3"}
+        assert service.event(event(node_id=2, token=3))["request"]["table_id"] == 2
+
+
+def test_table_id_when_node_number_is_taken_as_id(tmp_path):
+    app = create_app(Config(mode="hardware", data_dir=str(tmp_path)))
+    with TestClient(app) as c:
+        c.post("/api/config/tables", json={"id": 1, "node_id": 5, "name": "A"})
+        added = c.post("/api/config/tables", json={"node_id": 1, "name": "B"})
+        assert added.json()["id"] == 2

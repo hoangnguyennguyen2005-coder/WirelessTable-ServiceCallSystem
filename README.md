@@ -106,7 +106,7 @@ Tài liệu tương tác: http://127.0.0.1:8000/docs. Chính:
 - `GET /api/event-log`, `GET /api/events.csv` (nhật ký sự kiện, giờ +07:00), `GET /api/export.csv` (lịch sử yêu cầu)
 - `GET /api/events` (SSE báo có thay đổi)
 - `GET /api/staff-device/{id}`, `POST /api/staff-device/{id}/accept` (thiết bị mô phỏng / stub)
-- `POST /api/config/tables`, `POST /api/config/staff`
+- `POST /api/config/tables` (bỏ `id` để thêm bàn mới), `POST /api/config/tables/{id}/delete` (ẩn bàn, giữ lịch sử), `POST /api/config/staff`
 - `POST /api/sim/event`, `POST /api/sim/action` (chỉ có ở simulation)
 
 Server chỉ nghe trên 127.0.0.1 và từ chối Host/Origin lạ. Chưa có đăng nhập nên chưa mở ra mạng LAN. Chỉ chạy một worker.

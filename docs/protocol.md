@@ -49,10 +49,10 @@ Chung: `protocol_version`, `venue_id`, `message_type`, `command_id` (UUID, hoặ
 | `CALL_RECEIPT` | nút bàn | `led`, `revision`, `category`, `request_seq`, kèm `boot_id`/`call_token`. **Chỉ gửi sau khi commit.** |
 | `SET_REQUEST_STATUS` | nút bàn | như trên; trả lời poll/hello |
 | `DONE_RECEIPT` | nút bàn | `led: OFF`; xác nhận hoàn tất |
-| `DISPATCH` | thiết bị NV | `table_id`, `table_name`, `category`, `assignment_revision`, `request_seq`, `task: SHOWN` |
+| `DISPATCH` | thiết bị NV | `table_id`, `table_name`, `table_label`, `category`, `assignment_revision`, `request_seq`, `task: SHOWN` |
 | `ACCEPT_RECEIPT` | thiết bị NV | như trên, `task: ACCEPTED` |
 | `DISPATCH_CANCEL` | thiết bị NV | như trên, `task: CLEARED`, `reason`: reassigned/cancelled/completed/stale |
-| `STAFF_STATUS` | thiết bị NV | `open_tasks`; phản hồi giữ liên lạc |
+| `STAFF_STATUS` | thiết bị NV | `open_tasks`; phản hồi giữ liên lạc. Khi thiết bị đang hiện một việc: thêm `request_seq` và `table_label` của việc đó |
 | `ERROR` | bất kỳ | `event_id`, `payload.reason` |
 
 Quy tắc:
@@ -88,7 +88,7 @@ nRF24L01+ dùng kênh 76, 1 Mbps, địa chỉ 5 byte, dynamic payload, CRC radi
 | Offset | Byte | Kiểu | Ý nghĩa |
 |---|---:|---|---|
 | 0 | 1 | u8 | protocol version = 2 |
-| 1 | 1 | u8 | kind: 1 CALL, 2 POLL, 3 DONE, 4 APPLIED, 5 STATUS, 6 HELLO, 8 STAFF_POLL, 9 STAFF_APPLIED, 10 STAFF_ACCEPT, 16 CALL_RECEIPT, 17 SET_STATUS, 18 DONE_RECEIPT, 24 DISPATCH, 25 ACCEPT_RECEIPT, 26 DISPATCH_CANCEL, 27 STAFF_STATUS, 255 ERROR |
+| 1 | 1 | u8 | kind: 1 CALL, 2 POLL, 3 DONE, 4 APPLIED, 5 STATUS, 6 HELLO, 8 STAFF_POLL, 9 STAFF_APPLIED, 10 STAFF_ACCEPT, 16 CALL_RECEIPT, 17 SET_STATUS, 18 DONE_RECEIPT, 24 DISPATCH, 25 ACCEPT_RECEIPT, 26 DISPATCH_CANCEL, 27 STAFF_STATUS, 28 TASK_NAME, 255 ERROR |
 | 2 | 2 | u16 | venue_id |
 | 4 | 2 | u16 | device id (nút bàn hoặc thiết bị nhân viên) |
 | 6 | 4 | u32 | boot/session id |
@@ -105,11 +105,14 @@ nRF24L01+ dùng kênh 76, 1 Mbps, địa chỉ 5 byte, dynamic payload, CRC radi
 | Loại frame | Byte 20 và 23–24 |
 |---|---|
 | `DEVICE_STATUS`, `STAFF_POLL` và uplink có kèm pin | Byte 23–24 là mV nếu bit 0 của flags bật. Bit 1 báo pin yếu. `DEVICE_STATUS` với bit 1 tắt báo pin bình thường. Với các uplink khác, hai bit đều tắt nghĩa là bỏ qua pin. |
-| `DISPATCH`, `ACCEPT_RECEIPT`, `DISPATCH_CANCEL` | Byte 20 lần lượt là 1, 2, 3. Byte 23–24 là `table_id`. Tên bàn và lý do thu hồi lưu ở PC. |
+| `DISPATCH`, `ACCEPT_RECEIPT`, `DISPATCH_CANCEL` | Byte 20 lần lượt là 1, 2, 3. Byte 23–24 là `table_id`. Lý do thu hồi lưu ở PC. |
 | `STAFF_STATUS` | Byte 23–24 là `open_tasks` dạng `u16`, tối đa 24 việc với cấu hình 24 bàn. Byte 20 bằng 0. |
 | `ERROR` | Byte 23–24 là mã lý do. Byte 20 bằng 0. |
+| `TASK_NAME` | Byte 16–28 là tên bàn, tối đa 13 ký tự ASCII, phần thừa là 0. Byte 10–13 là `request_seq` của việc cần đổi tên. Các trường khác của byte 16–28 không dùng. |
 
-Mã `ERROR` của R01 gồm `1 wrong_venue`, `2 unknown_node`, `3 unknown_staff_device`, `4 no_request_for_correlation`, `5 correlation_mismatch`, `6 stale_device_status`, `7 stale_assignment`, `8 event_id_collision`, `9 unknown_command`, `10 unknown_request` và `255` cho các lý do khác. Khung RF sai venue bị lọc tại gateway. Nếu PC từ chối venue, thông báo `ERROR` chỉ được chuyển khi khớp cấu hình và đúng lượt nghe.
+Gateway (từ R02) phát `TASK_NAME` ngay sau `DISPATCH`, `ACCEPT_RECEIPT` hoặc `STAFF_STATUS` có `table_label`. PC tạo `table_label` từ tên bàn: bỏ dấu tiếng Việt và cắt còn 13 ký tự, vì font của màn hình thiết bị tay chỉ có ASCII. `STAFF_STATUS` lặp lại tên hiện hành ở mỗi lần poll, nên đổi tên trên web hoặc mất một gói tên đều được sửa ở lần poll kế tiếp (khoảng 2 giây). `TASK_NAME` chỉ đổi chữ trên màn hình, không đổi trạng thái việc và không cần xác nhận. Thiết bị chưa nhận được tên thì hiện `BAN nn` theo `table_id`.
+
+Mã `ERROR` của gateway gồm `1 wrong_venue`, `2 unknown_node`, `3 unknown_staff_device`, `4 no_request_for_correlation`, `5 correlation_mismatch`, `6 stale_device_status`, `7 stale_assignment`, `8 event_id_collision`, `9 unknown_command`, `10 unknown_request` và `255` cho các lý do khác. Khung RF sai venue bị lọc tại gateway. Nếu PC từ chối venue, thông báo `ERROR` chỉ được chuyển khi khớp cấu hình và đúng lượt nghe.
 
 Gateway ghi nhớ 48 ánh xạ gần nhất giữa `command_tag` và `command_id`. Tag `0` dành cho phản hồi không theo dõi. Khi thiết bị báo `STATUS_APPLIED` hoặc `STAFF_APPLIED` với tag còn trong bộ nhớ, gateway kiểm node, boot, token hoặc `request_seq`, revision và trạng thái. Sau khi mất ánh xạ, PC vẫn đối soát theo các trường ứng dụng. PC giữ ánh xạ bền từ bộ `(node, boot, call_token)` sang UUID của bàn. Gateway có thể điền UUID đã thấy vào `STATUS_APPLIED`. Thiết bị tay dùng `request_seq` để đối soát việc.
 

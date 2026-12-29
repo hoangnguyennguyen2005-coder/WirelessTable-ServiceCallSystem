@@ -9,6 +9,7 @@ confirmed completion are never inferred from one another.
 
 import json
 import time
+import unicodedata
 from datetime import datetime, timedelta, timezone
 from uuid import uuid4
 
@@ -40,6 +41,16 @@ STAFF_COMMANDS = {
     "DISPATCH_CANCEL": "CLEARED",
 }
 TASK_COMMANDS = {task: kind for kind, task in STAFF_COMMANDS.items()}
+
+
+LCD_LABEL_LENGTH = 13  # text bytes in the TASK_NAME radio frame
+
+
+def lcd_label(name):
+    """Table name as the staff display can draw it: its font only has ASCII."""
+    plain = unicodedata.normalize("NFD", name.replace("đ", "d").replace("Đ", "D"))
+    text = "".join(c for c in plain if " " <= c <= "~")
+    return " ".join(text.split())[:LCD_LABEL_LENGTH].rstrip()
 
 
 def uid():
@@ -327,6 +338,7 @@ class Service:
         payload = dict(
             table_id=table["id"],
             table_name=table["name"],
+            table_label=lcd_label(table["name"]),
             category=request["category"],
             assignment_revision=revision,
             request_seq=request["seq"],
@@ -814,9 +826,18 @@ class Service:
                 request = self.request(db, request["id"])
         open_tasks = self._staff_sync(db, staff, device, now, rebooted)
         if frame is None:
-            frame = self.frame(
-                "STAFF_STATUS", device, payload=dict(open_tasks=open_tasks)
-            )
+            # Every poll repeats the current name of the task on the display, so a renamed
+            # table (or a lost name frame) is corrected at the next contact.
+            shown = db.execute(
+                "SELECT r.seq,t.name FROM requests r JOIN tables t ON t.id=r.table_id WHERE r.state!='COMPLETED' AND r.staff_id=? AND r.delivered_at IS NOT NULL ORDER BY r.seq LIMIT 1",
+                (staff["id"],),
+            ).fetchone()
+            payload = dict(open_tasks=open_tasks)
+            if shown:
+                payload.update(
+                    request_seq=shown["seq"], table_label=lcd_label(shown["name"])
+                )
+            frame = self.frame("STAFF_STATUS", device, payload=payload)
         return dict(
             request_id=request["id"] if request else None,
             request=request,
@@ -1260,7 +1281,17 @@ class Service:
                         "UPDATE outbox SET attempts=attempts+1,next_at=? WHERE command_id=?",
                         (now + 2 ** row["attempts"], row["command_id"]),
                     )
-                    frames.append(json.loads(row["payload"]))
+                    frame = json.loads(row["payload"])
+                    if row["channel"] == "staff":
+                        # The table may have been renamed since this command was queued.
+                        name = db.execute(
+                            "SELECT name FROM tables WHERE id=?",
+                            (frame["payload"]["table_id"],),
+                        ).fetchone()[0]
+                        frame["payload"].update(
+                            table_name=name, table_label=lcd_label(name)
+                        )
+                    frames.append(frame)
                     if len(frames) == 4:
                         break
         return frames
@@ -1347,7 +1378,7 @@ class Service:
         return dict(
             venue_id=self.venue_id,
             tables=self.store.read(
-                "SELECT t.*,o.last_seen,o.led,o.battery_mv,COALESCE(o.battery_low,0) AS battery_low,o.request_id AS observed_request_id,o.revision AS observed_revision FROM tables t LEFT JOIN observations o ON t.node_id=o.node_id ORDER BY t.id"
+                "SELECT t.*,o.last_seen,o.led,o.battery_mv,COALESCE(o.battery_low,0) AS battery_low,o.request_id AS observed_request_id,o.revision AS observed_revision FROM tables t LEFT JOIN observations o ON t.node_id=o.node_id WHERE t.archived=0 ORDER BY t.id"
             ),
             staff=self.store.read(
                 "SELECT s.*,o.last_seen,o.battery_mv,COALESCE(o.battery_low,0) AS battery_low FROM staff s LEFT JOIN staff_observations o ON o.device_id=s.device_id ORDER BY s.id"

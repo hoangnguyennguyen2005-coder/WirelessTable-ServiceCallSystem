@@ -188,7 +188,10 @@ export function StaffDevicePage({
                 device.tasks.map((task) => (
                   <article className="staff-job" key={task.request_id}>
                     <div className="row">
-                      <h2>{task.table_name}</h2>
+                      <h2>
+                        {data.tables.find((t) => t.id === task.table_id)
+                          ?.name ?? task.table_name}
+                      </h2>
                       <span className={`chip large ${task.category}`}>
                         {categoryLabels[task.category]}
                       </span>

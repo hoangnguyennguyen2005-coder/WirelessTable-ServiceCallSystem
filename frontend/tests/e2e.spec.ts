@@ -197,3 +197,36 @@ test("staff device screen recovers from API error; undelivered dispatch stays vi
     page.getByRole("button", { name: /Bàn 02 · Chưa tới thiết bị nhân viên/ }),
   ).toBeVisible({ timeout: 20000 });
 });
+
+test("settings: delete, add and rename a table without a leading zero", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cấu hình", exact: true }).click();
+  await page.getByRole("button", { name: "Xoá Bàn 24" }).click();
+  await page.getByRole("button", { name: "Xoá bàn này" }).click();
+  await expect(page.getByText("Đã xoá “Bàn 24”.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bàn (23)" })).toBeVisible();
+
+  await page.getByRole("button", { name: "+ Thêm bàn" }).click();
+  const node = page.getByLabel("Số nút bàn (node ID)");
+  await expect(node).toHaveValue("24");
+  await node.fill("");
+  await expect(node).toHaveValue("");
+  await node.pressSequentially("2");
+  await expect(node).toHaveValue("2");
+  await expect(
+    page.getByText("Số nút 2 đang dùng cho “Bàn 02”."),
+  ).toBeVisible();
+  await node.pressSequentially("4");
+  await page.getByLabel("Tên bàn").fill("Sân đình 1");
+  await expect(page.locator(".lcd-preview")).toHaveText("San dinh 1");
+  await page.getByRole("button", { name: "Thêm bàn", exact: true }).click();
+  await expect(page.getByText("Đã thêm “Sân đình 1”.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Sửa Sân đình 1" }).click();
+  await page.getByLabel("Tên bàn").fill("Bàn 24");
+  await page.getByRole("button", { name: "Lưu thay đổi" }).click();
+  await expect(page.getByText("Đã lưu “Bàn 24”.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bàn (24)" })).toBeVisible();
+});

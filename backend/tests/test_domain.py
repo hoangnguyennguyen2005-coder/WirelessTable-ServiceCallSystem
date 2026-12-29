@@ -10,7 +10,7 @@ import pytest
 
 from app.db.store import Store
 from app.domain.models import DeviceEvent, DomainError
-from app.domain.service import Service
+from app.domain.service import Service, lcd_label
 from helpers import accept, act, deliver, event, kinds, staff_event
 
 
@@ -203,6 +203,7 @@ def test_dispatch_delivery_and_acceptance_are_distinct(setup):
     assert dispatch["payload"] == dict(
         table_id=1,
         table_name="Bàn 01",
+        table_label="Ban 01",
         category="BILL",
         assignment_revision=1,
         request_seq=1,
@@ -334,7 +335,9 @@ def test_staff_device_restart_gets_current_tasks_again(setup):
     assert [f["message_type"] for f in s.exchange(staff_event("STAFF_POLL"))] == [
         "STAFF_STATUS"
     ]
-    assert s.exchange(staff_event("STAFF_POLL"))[0]["payload"] == dict(open_tasks=2)
+    assert s.exchange(staff_event("STAFF_POLL"))[0]["payload"] == dict(
+        open_tasks=2, request_seq=1, table_label="Ban 01"
+    )
     # New session id: the device lost its RAM, so both tasks are sent again in their state.
     clock.now += 2
     frames = s.exchange(staff_event("STAFF_POLL", boot_id=778))
@@ -513,3 +516,29 @@ def test_watch_records_unresolved_conditions_once(setup):
         "table_contact_lost",
         "staff_device_contact_lost",
     }
+
+
+def test_renamed_table_reaches_staff_display(setup):
+    s, _ = setup
+
+    def rename(name):
+        with s.store.transaction() as db:
+            db.execute("UPDATE tables SET name=? WHERE id=1", (name,))
+
+    r = s.event(event())["request"]
+    r = s.action(r["id"], "dispatch", act(r["version"], staff_id=1))
+    # Renamed while the dispatch is still waiting for the device.
+    rename("Bàn 03")
+    shown = deliver(s, r)[0]["payload"]
+    assert (shown["table_name"], shown["table_label"]) == ("Bàn 03", "Ban 03")
+    # Renamed while the task is on the display: the next poll carries the new name.
+    rename("Sân đình")
+    assert s.exchange(staff_event("STAFF_POLL"))[0]["payload"] == dict(
+        open_tasks=1, request_seq=1, table_label="San dinh"
+    )
+
+
+def test_lcd_label_is_short_ascii():
+    assert lcd_label("Bàn Đặc biệt") == "Ban Dac biet"
+    assert lcd_label("Bàn sân vườn số 1") == "Ban san vuon"
+    assert lcd_label("桌") == ""

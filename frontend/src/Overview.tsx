@@ -52,6 +52,8 @@ export function Overview({
   now,
   filter,
   setFilter,
+  search = "",
+  clearSearch,
   sound,
   toggleSound,
   onSelect,
@@ -61,6 +63,8 @@ export function Overview({
   now: number;
   filter: Filter;
   setFilter: (filter: Filter) => void;
+  search?: string;
+  clearSearch?: () => void;
   sound: boolean;
   toggleSound: () => void;
   onSelect: (tableId: number) => void;
@@ -111,9 +115,19 @@ export function Overview({
         tableId: null,
         text: `Thiết bị của ${s.name} · Pin yếu`,
       });
-  const visible = tables.filter((t) =>
-    matches(active.find((r) => r.table_id === t.id)),
-  );
+  const query = search.trim().toLowerCase();
+  const visible = tables.filter((t) => {
+    if (!matches(active.find((r) => r.table_id === t.id))) return false;
+    if (!query) return true;
+    return (
+      t.name.toLowerCase().includes(query) ||
+      String(t.node_id).includes(query) ||
+      String(t.id).includes(query)
+    );
+  });
+  const busyPct = tables.length
+    ? Math.round((active.length / tables.length) * 100)
+    : 0;
   return (
     <>
       <div className="section-heading">
@@ -130,10 +144,15 @@ export function Overview({
         {metrics.map((m, i) => (
           <button
             key={m.filter}
-            className={`metric metric-${i}`}
-            onClick={() => setFilter(m.filter)}
+            className={`metric metric-${i}${filter === m.filter ? " active" : ""}`}
+            onClick={() => setFilter(filter === m.filter ? "all" : m.filter)}
           >
-            <span>{m.name}</span>
+            <div className="metric-top">
+              <span>{m.name}</span>
+              <span className={`metric-pill pill-${i}`} aria-hidden="true">
+                {counts[i] > 0 ? "▲" : "●"}
+              </span>
+            </div>
             <strong>{counts[i]}</strong>
             <small>{m.hint}</small>
           </button>
@@ -160,7 +179,7 @@ export function Overview({
         </section>
       )}
       <div className="operations">
-        <section>
+        <section className="bento-card grid-card">
           <div className="grid-heading">
             <h3>
               Sơ đồ bàn{" "}
@@ -168,20 +187,32 @@ export function Overview({
                 {tables.length} bàn · {active.length} yêu cầu
               </span>
             </h3>
-            <select
-              aria-label="Lọc bàn"
-              value={filter}
-              onChange={(e) => setFilter(e.target.value as Filter)}
-            >
-              <option value="all">Tất cả bàn</option>
-              <option value="REGISTERED">Chờ xác nhận</option>
-              <option value="ACKNOWLEDGED">Đã xác nhận</option>
-              <option value="unassigned">Chưa giao việc</option>
-              <option value="awaiting">Chờ nhân viên nhận</option>
-              <option value="overdue">Quá 5 phút</option>
-              <option value="attention">Cần chú ý</option>
-              <option value="idle">Bàn rảnh</option>
-            </select>
+            <div className="grid-controls">
+              <div className="ring-stat" title="Tỷ lệ bàn đang có yêu cầu">
+                <span
+                  className="ring-donut"
+                  style={{ ["--pct" as string]: `${busyPct}%` }}
+                  aria-hidden="true"
+                >
+                  <b>{busyPct}%</b>
+                </span>
+                <small>Đang bận</small>
+              </div>
+              <select
+                aria-label="Lọc bàn"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value as Filter)}
+              >
+                <option value="all">Tất cả bàn</option>
+                <option value="REGISTERED">Chờ xác nhận</option>
+                <option value="ACKNOWLEDGED">Đã xác nhận</option>
+                <option value="unassigned">Chưa giao việc</option>
+                <option value="awaiting">Chờ nhân viên nhận</option>
+                <option value="overdue">Quá 5 phút</option>
+                <option value="attention">Cần chú ý</option>
+                <option value="idle">Bàn rảnh</option>
+              </select>
+            </div>
           </div>
           <div className="legend">
             <span>
@@ -224,7 +255,14 @@ export function Overview({
           {tables.length > 0 && !visible.length && (
             <div className="empty">
               <p>Không có bàn phù hợp bộ lọc.</p>
-              <button onClick={() => setFilter("all")}>Xem tất cả</button>
+              <button
+                onClick={() => {
+                  setFilter("all");
+                  clearSearch?.();
+                }}
+              >
+                Xem tất cả
+              </button>
             </div>
           )}
           <footer className="grid-footer">
@@ -232,73 +270,85 @@ export function Overview({
             coi là đã đổi khi nút bàn báo về, xem ở chi tiết bàn.
           </footer>
         </section>
-        <aside className="queue">
-          <div className="grid-heading">
-            <h3>
-              Hàng đợi phục vụ
-              <span className="subtle">Theo thứ tự trung tâm ghi nhận</span>
-            </h3>
-            <span className="count">{active.length}</span>
-          </div>
-          {!active.length ? (
-            <div className="empty compact">
-              <span>✓</span>
-              <h3>Tất cả đã sẵn sàng</h3>
-              <p>Yêu cầu mới sẽ xuất hiện tại đây.</p>
-              {data.mode === "simulation" && (
-                <button onClick={() => onOpen("simulator")}>
-                  Mở bàn mô phỏng
-                </button>
-              )}
+        <div className="right-stack">
+          <aside className="bento-card queue">
+            <div className="grid-heading">
+              <h3>
+                Hàng đợi phục vụ
+                <span className="subtle">Theo thứ tự trung tâm ghi nhận</span>
+              </h3>
+              <span className="count">{active.length}</span>
             </div>
-          ) : (
-            active.map((r, index) => {
-              const overdue = isOverdue(r, now, limits);
-              return (
-                <button
-                  className="queue-item"
-                  key={r.id}
-                  onClick={() => onSelect(r.table_id)}
-                >
-                  <div className="row">
-                    <strong>
-                      <span className="position">{index + 1}</span>
-                      {tableOf(r)?.name ?? `Bàn ${r.table_id}`}
-                    </strong>
-                    <time className={overdue ? "overdue-text" : ""}>
-                      {duration(now - r.received_at)}
-                    </time>
-                  </div>
-                  <div className="row wrap">
-                    <span className={`chip ${r.category}`}>
-                      {categoryLabels[r.category]}
-                    </span>
-                    <span className={`badge ${r.state}`}>
-                      {labels[r.state]}
-                    </span>
-                    {overdue && <span className="overdue">Quá hạn</span>}
-                  </div>
-                  <small>
-                    {r.staff_id === null
-                      ? stageLabels.NONE
-                      : `${staffOf(r.staff_id)?.name ?? "Nhân viên"} · ${stageLabels[stage(r)]}`}
-                  </small>
-                </button>
-              );
-            })
-          )}
-          <div className="queue-footer">
-            <span>Đã hoàn tất</span>
-            <strong>{data.stats.completed}</strong>
-            <small>
-              TB từ ghi nhận đến hoàn tất:{" "}
-              {data.stats.average_seconds === null
-                ? "Chưa có dữ liệu"
-                : duration(data.stats.average_seconds)}
-            </small>
-          </div>
+            <div className="summary-strip">
+              <div>
+                <strong>{active.length}</strong>
+                <small>Đang chờ</small>
+              </div>
+              <div>
+                <strong>{data.stats.completed}</strong>
+                <small>Hoàn tất</small>
+              </div>
+              <div>
+                <strong>
+                  {data.stats.average_seconds === null
+                    ? "—"
+                    : duration(data.stats.average_seconds)}
+                </strong>
+                <small>Trung bình</small>
+              </div>
+            </div>
+            {!active.length ? (
+              <div className="empty compact">
+                <span>✓</span>
+                <h3>Tất cả đã sẵn sàng</h3>
+                <p>Yêu cầu mới sẽ xuất hiện tại đây.</p>
+                {data.mode === "simulation" && (
+                  <button onClick={() => onOpen("simulator")}>
+                    Mở bàn mô phỏng
+                  </button>
+                )}
+              </div>
+            ) : (
+              <div className="queue-list">
+                {active.map((r, index) => {
+                  const overdue = isOverdue(r, now, limits);
+                  return (
+                    <button
+                      className="queue-item"
+                      key={r.id}
+                      onClick={() => onSelect(r.table_id)}
+                    >
+                      <div className="row">
+                        <strong>
+                          <span className="position">{index + 1}</span>
+                          {tableOf(r)?.name ?? `Bàn ${r.table_id}`}
+                        </strong>
+                        <time className={overdue ? "overdue-text" : ""}>
+                          {duration(now - r.received_at)}
+                        </time>
+                      </div>
+                      <div className="row wrap">
+                        <span className={`chip ${r.category}`}>
+                          {categoryLabels[r.category]}
+                        </span>
+                        <span className={`badge ${r.state}`}>
+                          {labels[r.state]}
+                        </span>
+                        {overdue && <span className="overdue">Quá hạn</span>}
+                      </div>
+                      <small>
+                        {r.staff_id === null
+                          ? stageLabels.NONE
+                          : `${staffOf(r.staff_id)?.name ?? "Nhân viên"} · ${stageLabels[stage(r)]}`}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </aside>
           <StaffDevices data={data} now={now} />
-        </aside>
+        </div>
       </div>
     </>
   );
@@ -328,7 +378,7 @@ function TableTile({
     >
       <div className="row">
         <strong title={table.name}>{table.name}</strong>
-        <span aria-hidden="true">{r ? "◉" : "○"}</span>
+        <span className={`tile-orb ${r?.state ?? "idle"}`} aria-hidden="true" />
       </div>
       {r ? (
         <>
@@ -374,38 +424,40 @@ function StaffDevices({ data, now }: { data: Snapshot; now: number }) {
   const staff = data.staff.filter((s) => s.active);
   if (!staff.length) return null;
   return (
-    <div className="staff-devices">
+    <section className="bento-card staff-devices">
       <h3>Thiết bị nhân viên</h3>
-      {staff.map((s) => {
-        const tasks = data.requests.filter((r) => r.staff_id === s.id).length;
-        const online =
-          s.last_seen !== null &&
-          now - s.last_seen <= data.limits.staff_contact_seconds;
-        return (
-          <div className="staff-device-row" key={s.id}>
-            <div className="row">
-              <strong title={s.name}>{s.name}</strong>
-              <span className="subtle">{tasks} việc</span>
+      <div className="staff-device-list">
+        {staff.map((s) => {
+          const tasks = data.requests.filter((r) => r.staff_id === s.id).length;
+          const online =
+            s.last_seen !== null &&
+            now - s.last_seen <= data.limits.staff_contact_seconds;
+          return (
+            <div className="staff-device-row" key={s.id}>
+              <div className="row">
+                <strong title={s.name}>{s.name}</strong>
+                <span className="task-pill">{tasks} việc</span>
+              </div>
+              <small>
+                {s.device_id === null ? (
+                  "Chưa gán thiết bị"
+                ) : (
+                  <>
+                    <i className={online ? "dot on" : "dot"} /> #{s.device_id} ·{" "}
+                    {s.last_seen === null
+                      ? "Chưa thấy thiết bị"
+                      : online
+                        ? "Đang liên lạc"
+                        : `Mất liên lạc từ ${clock(s.last_seen)}`}
+                    {s.battery_low ? " · Pin yếu" : ""}
+                    {s.available ? "" : " · Tạm nghỉ"}
+                  </>
+                )}
+              </small>
             </div>
-            <small>
-              {s.device_id === null ? (
-                "Chưa gán thiết bị"
-              ) : (
-                <>
-                  <i className={online ? "dot on" : "dot"} /> #{s.device_id} ·{" "}
-                  {s.last_seen === null
-                    ? "Chưa thấy thiết bị"
-                    : online
-                      ? "Đang liên lạc"
-                      : `Mất liên lạc từ ${clock(s.last_seen)}`}
-                  {s.battery_low ? " · Pin yếu" : ""}
-                  {s.available ? "" : " · Tạm nghỉ"}
-                </>
-              )}
-            </small>
-          </div>
-        );
-      })}
-    </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

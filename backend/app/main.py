@@ -78,7 +78,7 @@ class NamedConfig(Strict):
 
 
 class TableConfig(NamedConfig):
-    id: int = Field(ge=1, le=65535)
+    id: int | None = Field(default=None, ge=1, le=65535)
     node_id: int = Field(ge=1, le=65535)
     name: str = Field(min_length=1, max_length=80)
     enabled: bool = True
@@ -502,35 +502,84 @@ def create_app(config: Config | None = None):
 
     @app.post("/api/config/tables")
     def table_config(body: TableConfig):
-        try:
-            with store.transaction() as db:
-                old = db.execute(
-                    "SELECT node_id FROM tables WHERE id=?", (body.id,)
-                ).fetchone()
-                active = db.execute(
-                    "SELECT id FROM requests WHERE table_id=? AND state!='COMPLETED'",
-                    (body.id,),
-                ).fetchone()
-                if active and (not body.enabled or old["node_id"] != body.node_id):
-                    raise DomainError("Không đổi node/tắt bàn đang có yêu cầu")
-                if db.execute(
-                    "SELECT 1 FROM staff WHERE device_id=?", (body.node_id,)
-                ).fetchone():
-                    raise DomainError("ID này đang là thiết bị nhân viên")
-                db.execute(
-                    "INSERT INTO tables(id,node_id,name,enabled) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET node_id=excluded.node_id,name=excluded.name,enabled=excluded.enabled",
-                    (body.id, body.node_id, body.name.strip(), body.enabled),
+        """Create a table (no id) or save the one with this id."""
+        with store.transaction() as db:
+            table_id = body.id
+            if table_id is None:
+                # Follow the node number, which is what the staff display falls back to.
+                live = {
+                    row[0] for row in db.execute("SELECT id FROM tables WHERE archived=0")
+                }
+                table_id = body.node_id
+                if table_id in live:
+                    table_id = next(i for i in range(1, 65536) if i not in live)
+            old = db.execute(
+                "SELECT node_id FROM tables WHERE id=?", (table_id,)
+            ).fetchone()
+            active = db.execute(
+                "SELECT id FROM requests WHERE table_id=? AND state!='COMPLETED'",
+                (table_id,),
+            ).fetchone()
+            if active and (not body.enabled or old["node_id"] != body.node_id):
+                raise DomainError("Không đổi node/tắt bàn đang có yêu cầu")
+            if db.execute(
+                "SELECT 1 FROM staff WHERE device_id=?", (body.node_id,)
+            ).fetchone():
+                raise DomainError("ID này đang là thiết bị nhân viên")
+            taken = db.execute(
+                "SELECT name FROM tables WHERE node_id=? AND id!=?",
+                (body.node_id, table_id),
+            ).fetchone()
+            if taken:
+                raise DomainError(
+                    f"Số nút {body.node_id} đang dùng cho “{taken['name']}”"
                 )
-                service.log(
-                    db,
-                    "CONFIG",
-                    source="web",
-                    actor="manager",
-                    table_id=body.id,
-                    reason=f"table={body.id};node={body.node_id};enabled={int(body.enabled)}",
+            db.execute(
+                "INSERT INTO tables(id,node_id,name,enabled) VALUES(?,?,?,?) ON CONFLICT(id) DO UPDATE SET node_id=excluded.node_id,name=excluded.name,enabled=excluded.enabled,archived=0",
+                (table_id, body.node_id, body.name, body.enabled),
+            )
+            service.log(
+                db,
+                "CONFIG",
+                source="web",
+                actor="manager",
+                table_id=table_id,
+                reason=f"table={table_id};node={body.node_id};enabled={int(body.enabled)}",
+            )
+        return dict(ok=True, id=table_id)
+
+    @app.post("/api/config/tables/{table_id}/delete")
+    def table_delete(table_id: int):
+        """Hide the table and free its node number; its history and events are kept."""
+        with store.transaction() as db:
+            table = db.execute(
+                "SELECT node_id,name FROM tables WHERE id=? AND archived=0", (table_id,)
+            ).fetchone()
+            if not table:
+                raise DomainError("Bàn này không còn trong danh sách", 404)
+            if db.execute(
+                "SELECT 1 FROM requests WHERE table_id=? AND state!='COMPLETED'",
+                (table_id,),
+            ).fetchone():
+                raise DomainError(
+                    f"“{table['name']}” đang có yêu cầu chưa hoàn tất nên chưa xoá được"
                 )
-        except sqlite3.IntegrityError:
-            raise HTTPException(409, "node_id đã được sử dụng")
+            db.execute(
+                "DELETE FROM observations WHERE node_id=?", (table["node_id"],)
+            )
+            # node_id is UNIQUE NOT NULL; a negative value never matches a real device.
+            db.execute(
+                "UPDATE tables SET archived=1,enabled=0,node_id=-id WHERE id=?",
+                (table_id,),
+            )
+            service.log(
+                db,
+                "CONFIG",
+                source="web",
+                actor="manager",
+                table_id=table_id,
+                reason=f"table={table_id};node={table['node_id']};deleted",
+            )
         return dict(ok=True)
 
     @app.post("/api/config/staff")
